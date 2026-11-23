@@ -1,0 +1,71 @@
+THE REFUND REFEREE — the exact prompts from the episode, word for word.
+Paste them into your AI assistant in order. Prompt 1 builds the first version; prompts 2 and 3
+are the fixes from the episode — they exist because the first two versions were wrong in ways
+worth understanding before you let any tool referee your refunds.
+
+================================ PROMPT 1 ================================
+
+Build me a single HTML file I can open in my browser, no internet, no account, that audits my
+store's refunds against my sales.
+
+What it's for: I run a small retail shop. Refunds go out every week — the register, the website,
+the returns desk — and at the end of the month I only ever see the total. I want to know whether
+the refunds we gave actually line up with things we sold.
+
+Data in: two pastes.
+1) The sales export: CSV with columns Order, Date, Customer, Employee, Payment, Amount.
+2) The refunds export: CSV with columns Refund, Date, Order, Customer, Employee, Method, Amount —
+   Order is the sale the refund claims it came from, Method is how the money went back
+   (card, cash, or store credit).
+
+What I want out: the refund total against the sales total, refunds broken out by month, and a
+clear statement of whether everything is accounted for. Show the arithmetic on screen, not just
+a verdict.
+
+================================ PROMPT 2 ================================
+
+The first version never checked anything — it added up the refunds and told me the percentage
+looked normal. A refund against an order number that does not exist anywhere in my sales file
+sailed straight through. Rebuild the rules:
+
+- MATCH every refund to its sale by the order id. A refund whose order id is blank, or appears
+  nowhere in the sales file, is an ORPHAN — count it, list it, and show me the money.
+- A refund, or a pile of refunds, that adds up to MORE than the sale it points at is flagged.
+- A refund dated outside my return window is flagged, with the day count. A refund dated BEFORE
+  its own sale is flagged too.
+- A cash refund against a sale that was paid by card is flagged — money that leaves the drawer
+  should match how it came in.
+
+================================ PROMPT 3 ================================
+
+Now make it trustworthy enough to take to a staff meeting.
+
+- Match on the order id alone — never fall back to customer name or amount when the id comes up
+  empty. A guess that hides a problem is worse than the problem.
+- All money in whole integer cents with one written-down rounding rule (round half up). No
+  floating-point dollars anywhere. Day math on real calendar dates — and refuse impossible ones.
+- Refuse what you can't read, out loud: a date that says February thirtieth, an amount typed as
+  a dash, a duplicate order or refund id, a payment method that isn't card, cash or store
+  credit, a row with no employee on it. Each refusal printed with its row number and the reason.
+  Never guess.
+- Two identical refunds — same order, same amount, same day — flag the second one. That is a
+  double refund until someone shows me otherwise.
+- A repeat-refunder list: any customer with that many kept refunds (my threshold, default
+  three) gets every one of their refunds flagged and a line in a table of their own.
+- A by-employee table: refund dollars each person processed against the sales they rang up, the
+  shop median rate, and an outlier flag at a multiple of that median I control. An employee with
+  refunds but no sales at all is always worth a look.
+- The page audits itself on every run: rows in = kept + refused, both files; the refund total
+  summed two independent ways; the suspect list retallied against its own counts. If an audit
+  fails, or more than a tenth of either file is refused, print DO NOT TRUST THIS AUDIT across
+  the top and say why.
+- When the flagged refunds pass ten percent of all refund dollars, say it plainly across the
+  top: DO NOT WRITE THESE OFF.
+
+=========================== THE SECOND OPINION ===========================
+
+The episode also used an independent checker — the same rules implemented again in Python by a
+separate session, sharing no code with the page — run on the same two files. checker.py is in
+this folder. That second opinion is what exposed version two's "helpful" fuzzy matching: when
+two implementations disagree, one of them is wrong, and it is worth finding out which before
+you ask a human being about a refund with their name on it.

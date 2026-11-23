@@ -1,0 +1,337 @@
+Order,Date,Customer,Employee,Payment,Amount
+S-0250,2026-01-12,,Harriet V.,card,30.44
+S-0275,2026-01-14,Yael Jessop,Harriet V.,card,95.60
+S-0183,2026-01-15,,Maya R.,card,252.39
+S-0226,2026-01-15,,Cole B.,cash,513.13
+S-0216,2026-01-16,,Cole B.,cash,473.48
+S-0243,2026-01-16,,Cole B.,card,192.64
+S-0304,2026-01-17,,Dustin K.,card,473.48
+S-0307,2026-01-18,,Dustin K.,card,408.12
+S-0331,2026-01-18,,Priya S.,card,331.46
+S-0173,2026-01-19,,Maya R.,card,513.35
+S-0188,2026-01-19,Alder Quill,Maya R.,card,330.12
+S-0019,2026-01-20,Alder Ashdown,Harriet V.,card,54.20
+S-0285,2026-01-21,,Harriet V.,card,21.05
+S-0326,2026-01-23,,Priya S.,card,258.11
+S-0203,2026-01-24,,Cole B.,card,126.82
+S-0311,2026-01-24,,Dustin K.,card,165.78
+S-0041,2026-01-26,Hollis Birchall,Harriet V.,card,54.20
+S-0164,2026-01-26,,Maya R.,card,372.98
+S-0230,2026-01-27,,Cole B.,cash,197.02
+S-0166,2026-01-28,Sorrel Orrell,Maya R.,card,150.60
+S-0170,2026-01-31,,Maya R.,card,529.65
+S-0056,2026-02-01,Mira Moor,Maya R.,card,146.80
+S-0158,2026-02-01,,Maya R.,cash,570.97
+S-0255,2026-02-02,,Harriet V.,card,342.74
+S-0020,2026-02-06,,Dustin K.,card,90.00
+S-0070,2026-02-07,Rhea Yarrow,Priya S.,card,115.80
+S-0320,2026-02-08,Greer Sutter,Priya S.,cash,143.36
+S-0001,2026-02-09,Nora Fennel,Cole B.,card,76.00
+S-0259,2026-02-09,,Harriet V.,card,582.67
+S-0155,2026-02-10,,Maya R.,cash,78.97
+S-0267,2026-02-11,,Harriet V.,card,282.64
+S-0042,2026-02-12,,Dustin K.,card,90.00
+S-0197,2026-02-12,Dov Nance,Maya R.,card,459.51
+S-0097,2026-02-13,Bryn Pike,Dustin K.,card,90.00
+S-0234,2026-02-15,,Cole B.,card,288.97
+S-0241,2026-02-17,,Cole B.,card,465.77
+S-0057,2026-02-18,,Cole B.,card,117.60
+S-0125,2026-02-19,Kira Garrow,Maya R.,card,146.80
+S-0021,2026-02-23,,Priya S.,card,115.80
+S-0071,2026-02-24,,Maya R.,card,146.80
+S-0136,2026-02-24,Avery Lund,Cole B.,card,77.25
+S-0287,2026-02-24,Alder Ashdown,Harriet V.,card,150.46
+S-0231,2026-02-25,Mira Ellery,Cole B.,cash,586.04
+S-0300,2026-02-26,,Dustin K.,card,229.80
+S-0335,2026-02-30,,Priya S.,card,41.00
+S-0016,2026-03-01,,Priya S.,card,129.00
+S-0043,2026-03-01,,Priya S.,card,115.80
+S-0098,2026-03-02,,Priya S.,card,115.80
+S-0277,2026-03-02,,Harriet V.,card,188.78
+S-0182,2026-03-03,,Maya R.,card,452.03
+S-0215,2026-03-05,Ines Ashdown,Cole B.,card,219.35
+S-0247,2026-03-05,,Harriet V.,cash,56.18
+S-0252,2026-03-05,,Harriet V.,card,280.05
+S-0218,2026-03-06,,Cole B.,card,396.97
+S-0058,2026-03-07,,Harriet V.,card,122.60
+S-0325,2026-03-07,Hollis Birchall,Priya S.,cash,328.64
+S-0126,2026-03-08,,Cole B.,card,117.60
+S-0022,2026-03-12,Bryn Hale,Maya R.,card,146.80
+S-0035,2026-03-13,,Dustin K.,card,115.80
+S-0072,2026-03-13,,Cole B.,card,117.60
+S-0085,2026-03-14,Willa Kestrel,Priya S.,card,146.80
+S-0321,2026-03-15,,Priya S.,cash,90.35
+S-0002,2026-03-16,Nora Fennel,Maya R.,card,131.00
+S-0291,2026-03-16,,Harriet V.,card,503.17
+S-0294,2026-03-17,,Dustin K.,card,374.50
+S-0044,2026-03-18,Ines Iverson,Maya R.,card,146.80
+S-0162,2026-03-18,,Maya R.,card,347.29
+S-0099,2026-03-19,,Maya R.,card,146.80
+S-0112,2026-03-20,Greer Crane,Dustin K.,card,115.80
+S-0221,2026-03-20,,Cole B.,cash,539.88
+S-0137,2026-03-21,,Maya R.,card,38.00
+S-0288,2026-03-23,,Harriet V.,card,307.56
+S-0059,2026-03-24,Nash Thorne,Dustin K.,card,94.20
+S-0222,2026-03-24,,Cole B.,card,183.53
+S-0303,2026-03-24,Flint Lindqvist,Dustin K.,cash,383.25
+S-0127,2026-03-25,,Harriet V.,card,122.60
+S-0161,2026-03-25,,Maya R.,card,484.59
+S-0023,2026-03-29,,Cole B.,card,117.60
+S-0036,2026-03-30,,Priya S.,card,146.80
+S-0073,2026-03-30,Sorrel Garrow,Harriet V.,card,122.60
+S-0086,2026-03-31,,Maya R.,card,117.60
+S-0045,2026-04-04,,Cole B.,card,117.60
+S-0006,2026-04-05,Gil Marsh,Priya S.,card,57.00
+S-0100,2026-04-05,Carys Wick,Cole B.,card,117.60
+S-0113,2026-04-06,,Priya S.,card,146.80
+S-0310,2026-04-06,,Dustin K.,cash,512.32
+S-0328,2026-04-07,Jorah Pike,Priya S.,card,341.35
+S-0264,2026-04-08,,Harriet V.,card,415.73
+S-0014,2026-04-10,,Dustin K.,card,60.00
+S-0060,2026-04-10,,Priya S.,card,120.00
+S-0128,2026-04-11,Lowell Nance,Dustin K.,card,94.20
+S-0251,2026-04-12,,Harriet V.,card,175.66
+S-0296,2026-04-12,Dov Vexley,Dustin K.,card,412.60
+S-0174,2026-04-13,,Maya R.,card,76.43
+S-0024,2026-04-15,,Harriet V.,card,122.60
+S-0037,2026-04-16,Greer Sutter,Maya R.,card,117.60
+S-0074,2026-04-16,,Dustin K.,card,94.20
+S-0087,2026-04-17,,Cole B.,card,122.60
+S-0283,2026-04-17,,Harriet V.,card,272.04
+S-0327,2026-04-17,Ines Iverson,Priya S.,card,348.21
+S-0046,2026-04-21,,Harriet V.,card,122.60
+S-0101,2026-04-22,,Harriet V.,card,122.60
+S-0239,2026-04-22,Odette Sutter,Cole B.,cash,270.08
+S-0253,2026-04-22,,Harriet V.,card,319.32
+S-0114,2026-04-23,,Maya R.,card,117.60
+S-0270,2026-04-25,Una Moor,Harriet V.,card,379.43
+S-0061,2026-04-27,,Maya R.,card,73.00
+S-0129,2026-04-28,,Priya S.,card,120.00
+S-0145,2026-04-28,,Maya R.,card,583.09
+S-0003,2026-04-30,Nora Fennel,Priya S.,card,92.00
+S-0185,2026-04-30,,Maya R.,card,147.52
+S-0211,2026-04-30,,Cole B.,cash,349.33
+S-0025,2026-05-02,Carys Orrell,Dustin K.,card,94.20
+S-0038,2026-05-03,,Cole B.,card,122.60
+S-0075,2026-05-03,,Priya S.,card,120.00
+S-0147,2026-05-03,,Maya R.,card,197.04
+S-0088,2026-05-04,Yael Rowan,Harriet V.,card,94.20
+S-0266,2026-05-04,,Harriet V.,cash,64.68
+S-0047,2026-05-08,Jorah Pike,Dustin K.,card,94.20
+S-0102,2026-05-09,,Dustin K.,card,94.20
+S-0191,2026-05-09,,Maya R.,card,106.64
+S-0009,2026-05-10,Tess Kwan,Priya S.,card,47.00
+S-0115,2026-05-10,Hollis Jessop,Cole B.,card,122.60
+S-0165,2026-05-11,,Maya R.,cash,371.61
+S-0261,2026-05-12,Rhea Pike,Harriet V.,card,91.01
+S-0168,2026-05-13,,Maya R.,cash,253.88
+S-0256,2026-05-13,,Harriet V.,card,361.35
+S-0276,2026-05-13,Zora Quill,Harriet V.,card,164.88
+S-0284,2026-05-13,,Harriet V.,card,589.04
+S-0062,2026-05-14,Odette Crane,Cole B.,card,93.92
+S-0130,2026-05-15,,Maya R.,card,73.00
+S-0187,2026-05-15,,Maya R.,cash,412.41
+S-0160,2026-05-16,,Maya R.,card,62.28
+S-0217,2026-05-16,,Cole B.,card,160.80
+S-0319,2026-05-17,,Priya S.,card,251.68
+S-0026,2026-05-19,,Priya S.,card,120.00
+S-0286,2026-05-19,,Harriet V.,card,40.01
+S-0039,2026-05-20,,Harriet V.,card,94.20
+S-0076,2026-05-20,Theo Nance,Maya R.,card,73.00
+S-0011,2026-05-21,,Cole B.,card,96.00
+S-0089,2026-05-21,,Dustin K.,card,120.00
+S-0298,2026-05-21,,Dustin K.,card,517.03
+S-0334,2026-05-21,,Harriet V.,check,73.50
+S-0305,2026-05-24,,Dustin K.,card,579.77
+S-0308,2026-05-24,,Dustin K.,card,89.77
+S-0048,2026-05-25,,Priya S.,card,120.00
+S-0141,2026-05-25,,Maya R.,card,450.92
+S-0224,2026-05-25,,Cole B.,card,268.30
+S-0103,2026-05-26,Dov Fenwick,Priya S.,card,120.00
+S-0202,2026-05-26,,Cole B.,card,285.09
+S-0205,2026-05-26,,Cole B.,card,196.00
+S-0116,2026-05-27,,Harriet V.,card,94.20
+S-0329,2026-05-29,,Priya S.,card,536.41
+S-0007,2026-05-30,Gil Marsh,Maya R.,card,95.00
+S-0263,2026-05-30,Theo Fenwick,Harriet V.,card,513.01
+S-0063,2026-05-31,,Harriet V.,card,94.00
+S-0227,2026-05-31,,Cole B.,cash,394.05
+S-0131,2026-06-01,Mira Underhill,Cole B.,card,93.92
+S-0220,2026-06-04,,Cole B.,card,560.14
+S-0027,2026-06-05,,Maya R.,card,73.00
+S-0297,2026-06-05,,Dustin K.,cash,76.05
+S-0301,2026-06-05,Effie Ellery,Dustin K.,card,298.18
+S-0077,2026-06-06,,Cole B.,card,93.92
+S-0152,2026-06-06,,Maya R.,cash,452.40
+S-0090,2026-06-07,,Priya S.,card,73.00
+S-0199,2026-06-07,,Cole B.,card,394.78
+S-0015,2026-06-09,,Maya R.,card,57.00
+S-0258,2026-06-09,,Harriet V.,cash,439.89
+S-0317,2026-06-09,,Priya S.,card,136.03
+S-0323,2026-06-09,,Priya S.,card,49.41
+S-0049,2026-06-11,,Maya R.,card,73.00
+S-0104,2026-06-12,,Maya R.,card,73.00
+S-0233,2026-06-12,Nash Lindqvist,Cole B.,card,503.74
+S-0117,2026-06-13,,Dustin K.,card,120.00
+S-0190,2026-06-14,,Maya R.,card,210.27
+S-0295,2026-06-15,Carys Orrell,Dustin K.,cash,285.26
+S-0064,2026-06-17,,Dustin K.,card,74.60
+S-0208,2026-06-17,Flint Dunmore,Cole B.,cash,426.93
+S-0132,2026-06-18,,Harriet V.,card,94.00
+S-0236,2026-06-18,,Cole B.,card,524.19
+S-0150,2026-06-19,,Maya R.,card,568.05
+S-0206,2026-06-19,Effie Underhill,Cole B.,card,435.15
+S-0004,2026-06-20,Nora Fennel,Priya S.,card,61.00
+S-0153,2026-06-21,,Maya R.,card,361.40
+S-0193,2026-06-21,,Maya R.,card,237.61
+S-0028,2026-06-22,Dov Vexley,Cole B.,card,93.92
+S-0078,2026-06-23,,Harriet V.,card,94.00
+S-0091,2026-06-24,Zora Ashdown,Maya R.,card,93.92
+S-0177,2026-06-24,Willa Sutter,Maya R.,card,521.50
+S-0012,2026-06-25,,Maya R.,card,87.00
+S-0274,2026-06-27,Willa Crane,Harriet V.,cash,332.82
+S-0050,2026-06-28,Kira Wick,Cole B.,card,93.92
+S-0289,2026-06-28,,Harriet V.,card,200.35
+S-0105,2026-06-29,,Cole B.,card,93.92
+S-0257,2026-06-29,Pell Birchall,Harriet V.,card,550.65
+S-0118,2026-06-30,Ines Quill,Priya S.,card,73.00
+S-0201,2026-07-01,,Cole B.,cash,22.89
+S-0228,2026-07-01,Kira Orrell,Cole B.,cash,424.86
+S-0154,2026-07-02,Odette Kestrel,Maya R.,card,259.77
+S-0212,2026-07-02,,Cole B.,card,247.23
+S-0139,2026-07-03,,Maya R.,card,98.77
+S-0143,2026-07-03,,Maya R.,card,445.05
+S-0017,2026-07-04,,Maya R.,card,171.00
+S-0065,2026-07-04,Pell Jessop,Priya S.,card,72.40
+S-0133,2026-07-05,,Dustin K.,card,74.60
+S-0029,2026-07-09,,Harriet V.,card,94.00
+S-0232,2026-07-09,,Cole B.,card,517.44
+S-0312,2026-07-09,,Dustin K.,cash,583.04
+S-0333,2026-07-09,,Cole B.,card,void
+S-0079,2026-07-10,Una Underhill,Dustin K.,card,74.60
+S-0092,2026-07-11,,Cole B.,card,94.00
+S-0175,2026-07-13,Una Ellery,Maya R.,cash,353.45
+S-0235,2026-07-14,,Cole B.,card,14.45
+S-0269,2026-07-14,,Harriet V.,card,315.75
+S-0051,2026-07-15,,Harriet V.,card,94.00
+S-0106,2026-07-16,Effie Moor,Harriet V.,card,94.00
+S-0119,2026-07-17,,Maya R.,card,93.92
+S-0179,2026-07-19,Yael Birchall,Maya R.,card,104.99
+S-0066,2026-07-21,,Maya R.,card,134.80
+S-0159,2026-07-21,Quin Ashdown,Maya R.,card,90.12
+S-0192,2026-07-21,Bryn Yarrow,Maya R.,card,11.09
+S-0134,2026-07-22,Nash Dunmore,Priya S.,card,72.40
+S-0008,2026-07-24,Gil Marsh,Maya R.,card,52.00
+S-0167,2026-07-24,,Maya R.,card,133.83
+S-0169,2026-07-24,,Maya R.,card,421.43
+S-0309,2026-07-24,,Dustin K.,card,456.38
+S-0157,2026-07-25,Pell Rowan,Maya R.,card,404.57
+S-0030,2026-07-26,,Dustin K.,card,74.60
+S-0209,2026-07-26,Greer Kestrel,Cole B.,card,425.84
+S-0080,2026-07-27,,Priya S.,card,72.40
+S-0262,2026-07-27,Sorrel Wick,Harriet V.,card,396.55
+S-0093,2026-07-28,,Harriet V.,card,74.60
+S-0010,2026-07-29,Tess Kwan,Priya S.,card,47.00
+S-0052,2026-08-01,,Dustin K.,card,74.60
+S-0107,2026-08-02,,Dustin K.,card,74.60
+S-0120,2026-08-03,,Cole B.,card,94.00
+S-0249,2026-08-03,,Harriet V.,card,450.89
+S-0067,2026-08-07,,Cole B.,card,54.20
+S-0163,2026-08-07,Rhea Hale,Maya R.,card,121.97
+S-0040,2026-08-08,,Harriet V.,card,103.88
+S-0238,2026-08-08,,Cole B.,card,78.20
+S-0013,2026-08-09,,Harriet V.,card,59.00
+S-0245,2026-08-09,,Cole B.,card,593.89
+S-0178,2026-08-10,,Maya R.,cash,551.06
+S-0031,2026-08-12,Effie Ellery,Priya S.,card,72.40
+S-0081,2026-08-13,,Maya R.,card,134.80
+S-0223,2026-08-13,,Cole B.,card,466.39
+S-0280,2026-08-13,,Harriet V.,card,126.59
+S-0055,2026-08-14,,Maya R.,card,133.08
+S-0094,2026-08-14,Alder Iverson,Dustin K.,card,72.40
+S-0324,2026-08-16,,Priya S.,cash,477.49
+S-0053,2026-08-18,Lowell Fenwick,Priya S.,card,72.40
+S-0108,2026-08-19,,Priya S.,card,72.40
+S-0219,2026-08-19,,Cole B.,cash,484.82
+S-0069,2026-08-20,,Priya S.,card,171.88
+S-0121,2026-08-20,Jorah Yarrow,Harriet V.,card,74.60
+S-0214,2026-08-23,,Cole B.,card,93.81
+S-0005,2026-08-24,Nora Fennel,Maya R.,card,87.00
+S-0068,2026-08-24,Quin Quill,Harriet V.,card,90.00
+S-0096,2026-08-26,,Harriet V.,card,137.36
+S-0322,2026-08-26,,Priya S.,card,88.32
+S-0032,2026-08-29,,Maya R.,card,134.80
+S-0082,2026-08-30,Vance Dunmore,Cole B.,card,54.20
+S-0318,2026-08-30,,Priya S.,card,153.92
+S-0018,2026-08-31,,Cole B.,card,153.00
+S-0095,2026-08-31,,Priya S.,card,134.80
+S-0186,2026-08-31,Zora Iverson,Maya R.,card,102.84
+S-0124,2026-09-01,,Dustin K.,card,118.36
+S-0181,2026-09-01,,Maya R.,card,417.95
+S-0054,2026-09-04,,Maya R.,card,134.80
+S-0109,2026-09-05,Flint Thorne,Maya R.,card,134.80
+S-0122,2026-09-06,,Dustin K.,card,72.40
+S-0142,2026-09-06,,Maya R.,card,285.07
+S-0135,2026-09-07,,Cole B.,card,156.88
+S-0265,2026-09-07,,Harriet V.,card,103.90
+S-0314,2026-09-10,,Dustin K.,cash,514.57
+S-0273,2026-09-12,,Harriet V.,card,290.27
+S-0041,2026-09-14,,Maya R.,card,88.00
+S-0196,2026-09-14,Carys Garrow,Maya R.,card,318.89
+S-0033,2026-09-15,,Cole B.,card,54.20
+S-0149,2026-09-15,,Maya R.,cash,574.29
+S-0290,2026-09-15,Bryn Hale,Harriet V.,card,471.77
+S-0083,2026-09-16,,Harriet V.,card,90.00
+S-0237,2026-09-17,,Cole B.,card,122.55
+S-0138,2026-09-21,,Maya R.,card,56.08
+S-0180,2026-09-21,,Maya R.,cash,452.48
+S-0195,2026-09-21,,Maya R.,card,412.44
+S-0110,2026-09-22,,Cole B.,card,54.20
+S-0140,2026-09-22,,Maya R.,card,481.48
+S-0123,2026-09-23,,Priya S.,card,134.80
+S-0194,2026-09-24,,Maya R.,cash,346.30
+S-0204,2026-09-26,,Cole B.,card,111.78
+S-0248,2026-09-27,,Harriet V.,card,285.05
+S-0278,2026-09-27,,Harriet V.,card,528.55
+S-0229,2026-09-28,Lowell Vexley,Cole B.,card,354.58
+S-0254,2026-09-29,,Harriet V.,card,11.88
+S-0316,2026-09-30,,Priya S.,card,18.01
+S-0034,2026-10-02,Flint Lindqvist,Harriet V.,card,90.00
+S-0151,2026-10-02,,Maya R.,card,425.07
+S-0084,2026-10-03,,Dustin K.,card,115.80
+S-0171,2026-10-04,,Maya R.,card,185.15
+S-0146,2026-10-05,,Maya R.,card,62.90
+S-0148,2026-10-07,,Maya R.,cash,266.34
+S-0189,2026-10-07,,Maya R.,card,213.00
+S-0111,2026-10-09,,Harriet V.,card,90.00
+S-0330,2026-10-12,Kira Wick,Priya S.,cash,392.07
+S-0271,2026-10-13,Vance Thorne,Harriet V.,cash,16.06
+S-0213,2026-10-14,,Cole B.,card,456.57
+S-0281,2026-10-15,,Harriet V.,card,435.63
+S-0156,2026-10-20,,Maya R.,card,571.11
+S-0225,2026-10-22,Jorah Hale,Cole B.,card,84.40
+S-0302,2026-10-22,,Dustin K.,card,472.70
+S-0184,2026-10-24,,Maya R.,card,178.44
+S-0207,2026-10-28,,Cole B.,cash,77.26
+S-0306,2026-10-29,,Dustin K.,card,210.09
+S-0244,2026-10-30,,Cole B.,card,371.95
+S-0176,2026-10-31,Vance Lindqvist,Maya R.,card,577.06
+S-0272,2026-10-31,,Harriet V.,card,554.12
+S-0313,2026-11-01,,Dustin K.,card,435.02
+S-0200,2026-11-02,,Cole B.,card,486.90
+S-0210,2026-11-03,Hollis Rowan,Cole B.,card,37.51
+S-0268,2026-11-03,,Harriet V.,cash,63.49
+S-0279,2026-11-03,,Harriet V.,cash,373.40
+S-0282,2026-11-04,,Harriet V.,card,226.93
+S-0242,2026-11-06,,Cole B.,cash,391.89
+S-0293,2026-11-08,,Dustin K.,cash,511.60
+S-0144,2026-11-10,,Maya R.,card,343.40
+S-0172,2026-11-10,Theo Vexley,Maya R.,card,113.65
+S-0240,2026-11-11,,Cole B.,card,575.54
+S-0299,2026-11-12,,Dustin K.,card,493.60
+S-0260,2026-11-13,Quin Iverson,Harriet V.,card,534.46
+S-0198,2026-11-16,,Maya R.,card,379.94
+S-0246,2026-11-16,,Cole B.,card,106.22
+S-0292,2026-11-16,,Harriet V.,card,463.46
+S-0315,2026-11-16,,Dustin K.,card,623.73
+S-0332,2026-11-16,,Priya S.,card,576.70

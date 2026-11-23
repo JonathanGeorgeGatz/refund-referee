@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Refund Referee</title>
+<style>
+:root{--ink:#23222B;--dim:#6A6878;--line:#D9D5E2;--paper:#F6F4F9;--panel:#FFFFFF;--acc:#6042A6;--sig:#66788C;--warn:#A4312A;--ok:#2F6B4F;
+--mono:"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);padding:26px 30px 60px}
+h1{font-size:26px;letter-spacing:-.01em}
+h1 small{font-size:14px;color:var(--dim);font-weight:400;margin-left:10px}
+.sub{color:var(--dim);font-size:14px;margin:4px 0 16px}
+#banner{display:none;background:var(--warn);color:#fff;font-weight:800;font-size:19px;padding:12px 18px;border-radius:10px;margin:0 0 16px}
+#banner.verdict{background:var(--acc)}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+textarea{width:100%;height:110px;font:12px/1.4 var(--mono);border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--ink)}
+label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:5px}
+.bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.bar .f{display:flex;flex-direction:column;gap:5px}
+input[type=number]{font:15px var(--sans);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:92px}
+button{font:15px/1 var(--sans);font-weight:700;padding:11px 20px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:13px;color:var(--dim)}
+#fict{display:none;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sig);border:1px solid var(--sig);border-radius:7px;padding:4px 10px}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 20px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.tile .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.tile .v{font-size:29px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;padding:2px 0}
+.tile .s{font-size:12px;color:var(--dim);margin-top:3px}
+.tile.acc .v{color:var(--acc)} .tile.warn .v{color:var(--warn)} .tile.sig .v{color:var(--sig)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+section h2{font-size:17px;margin-bottom:4px}
+section .why{font-size:13px;color:var(--dim);margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);text-align:left;padding:5px 8px;border-bottom:2px solid var(--line)}
+td{padding:6px 8px;border-top:1px solid #ECE9F1;font-variant-numeric:tabular-nums;vertical-align:top}
+td.n,th.n{text-align:right}
+.chip{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 7px;margin-right:5px;color:#fff;background:var(--sig)}
+.chip.ORPHAN,.chip.OVER,.chip.METHOD{background:var(--warn)}
+.chip.DUP,.chip.EARLY{background:#8A5A1F}
+.chip.LATE{background:var(--acc)}
+.chip.REPEAT{background:#4C6B8A}
+.chip.out{background:var(--warn)}
+#recon{font:13.5px/1.7 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+#recon .ok{color:var(--ok);font-weight:700} #recon .bad{color:var(--warn);font-weight:700}
+footer{margin-top:24px;font-size:12.5px;color:var(--dim)}
+@media (max-width:900px){#tiles{grid-template-columns:repeat(2,1fr)}.wrap{grid-template-columns:1fr}}
+</style></head><body>
+<h1>The Refund Referee <small>every refund, matched back to the sale it claims it came from</small></h1>
+<div class="sub">Everything runs in this page. Nothing you paste leaves your machine, and it changes nothing in your books — it reads two exports and points. <span id="fict">fictional sample data</span></div>
+<div id="banner"></div>
+<div class="wrap">
+  <div><label>the sales export (CSV: Order, Date, Customer, Employee, Payment, Amount)</label><textarea id="scsv" spellcheck="false"></textarea></div>
+  <div><label>the refunds export (CSV: Refund, Date, Order, Customer, Employee, Method, Amount)</label><textarea id="rcsv" spellcheck="false"></textarea></div>
+</div>
+<div class="bar">
+  <button id="sample">Load the sample shop</button>
+  <button id="go" class="primary">Referee the refunds</button>
+  <div class="f"><label for="s_window">return window (days)</label><input id="s_window" type="number" value="30" min="1" step="1"></div>
+  <div class="f"><label for="s_repeat">repeat refunder at</label><input id="s_repeat" type="number" value="3" min="2" step="1"></div>
+  <div class="f"><label for="s_outlier">employee outlier at &times; median</label><input id="s_outlier" type="number" value="2" min="2" step="1"></div>
+  <button id="dl">Download the suspect list (CSV)</button>
+</div>
+<div id="out" style="display:none">
+<div id="tiles">
+  <div class="tile acc"><div class="k">Refunds on the books</div><div class="v" id="t_ref">—</div><div class="s" id="t_ref_s"></div></div>
+  <div class="tile warn"><div class="k">Needs a second look</div><div class="v" id="t_sus">—</div><div class="s" id="t_sus_s"></div></div>
+  <div class="tile sig"><div class="k">People flagged</div><div class="v" id="t_emp">—</div><div class="s" id="t_emp_s"></div></div>
+  <div class="tile"><div class="k">Repeat refunders</div><div class="v" id="t_rep">—</div><div class="s" id="t_rep_s"></div></div>
+</div>
+<section><h2>Refunds that need a second look</h2>
+<div class="why">Each one is matched against the sales file and flagged with the reason, never a vibe. A refund can earn more than one flag; its dollars are only counted once.</div>
+<table><thead><tr><th>Refund</th><th>Date</th><th>Order</th><th>Customer</th><th>By</th><th>Flags</th><th class="n">Sale</th><th class="n">Refund</th></tr></thead><tbody id="susT"></tbody></table></section>
+<section><h2>Refunds by employee</h2>
+<div class="why">Refund dollars each person processed against the sales they rang up. The shop median is the yardstick; the multiplier is yours to set. A name on this list is a question to ask, not a verdict.</div>
+<table><thead><tr><th>Employee</th><th class="n">Sales</th><th class="n">Refunds processed</th><th class="n">Rate</th><th>Flag</th></tr></thead><tbody id="empT"></tbody></table></section>
+<section><h2>Repeat refunders</h2>
+<div class="why">Customers with enough kept refunds to clear your threshold. Serial returning is sometimes a policy problem, sometimes a person problem — either way it has a name now.</div>
+<table><thead><tr><th>Customer</th><th class="n">Refunds</th><th class="n">Total</th></tr></thead><tbody id="repT"></tbody></table></section>
+<section><h2>Rows this page refused</h2>
+<div class="why">A row that can't be read is refused and listed with its reason — never silently swallowed, never guessed at.</div>
+<table><thead><tr><th>File</th><th class="n">Row</th><th>Id</th><th>Reason</th></tr></thead><tbody id="refT"></tbody></table></section>
+<div id="recon"></div>
+</div>
+<footer>The Refund Referee · built on "Build It With AI" · one file, no internet, no account. The sample shop (Copperleaf Outfitters) and everyone in it are fictional.</footer>
+<script>// The Refund Referee — final engine (Episode 39). All money in integer cents; every division
+// through halfUpDiv; day arithmetic in Julian day numbers so two implementations cannot drift.
+// window.RR.audit(salesCsv, refundsCsv, settings) -> report object.
+(function (root) {
+  "use strict";
+  const DEF = { windowDays: 30, repeatN: 3, outlierK: 2 };
+
+  function splitCsv(text) {
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r") cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.length > 1 || (r[0] || "").trim() !== "");
+  }
+
+  const halfUpDiv = (a, b) => Math.floor((2 * a + b) / (2 * b));
+  const pctTenths = (delta, base) => (delta < 0 ? -1 : 1) * halfUpDiv(Math.abs(delta) * 1000, base);
+
+  function cents(s) {
+    const m = /^\s*\$?\s*([0-9][0-9,]*)(?:\.([0-9]{1,2}))?\s*$/.exec(s || "");
+    if (!m) return null;
+    const whole = parseInt(m[1].replace(/,/g, ""), 10);
+    const frac = m[2] ? (m[2].length === 1 ? +m[2] * 10 : +m[2]) : 0;
+    return whole * 100 + frac;
+  }
+  const MD = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function dayNum(s) {
+    const m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(s || "");
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1) return null;
+    const leap = (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0));
+    const dim = mo === 2 && leap ? 29 : MD[mo - 1];
+    if (d > dim) return null;
+    const a = Math.floor((14 - mo) / 12), y2 = y + 4800 - a, m2 = mo + 12 * a - 3;
+    return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4)
+      - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+  }
+  const fmtPctT = t => (t < 0 ? "-" : "") + Math.floor(Math.abs(t) / 10) + "." + (Math.abs(t) % 10) + "%";
+  const fmtMoney = c => (c < 0 ? "-$" : "$") + Math.abs(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function parse(salesCsv, refundsCsv) {
+    const refusedSales = [], refusedRefunds = [];
+    const sRows = splitCsv(salesCsv), rRows = splitCsv(refundsCsv);
+    if (!sRows.length || !rRows.length) throw new Error("Paste both files (or load the sample shop).");
+    const sh = sRows[0].map(x => x.trim().toLowerCase());
+    const rh = rRows[0].map(x => x.trim().toLowerCase());
+    const si = n => sh.indexOf(n), ri = n => rh.indexOf(n);
+    for (const n of ["order", "date", "customer", "employee", "payment", "amount"])
+      if (si(n) === -1) throw new Error("The sales file is missing a “" + n + "” column.");
+    for (const n of ["refund", "date", "order", "customer", "employee", "method", "amount"])
+      if (ri(n) === -1) throw new Error("The refunds file is missing a “" + n + "” column.");
+    const sales = new Map();  // order id -> record
+    let salesRows = 0;
+    for (let r = 1; r < sRows.length; r++) {
+      const row = sRows[r]; salesRows++;
+      const ln = r + 1;
+      const g = n => (row[si(n)] || "").trim();
+      const id = g("order"), day = dayNum(g("date")), emp = g("employee");
+      const pay = g("payment").toLowerCase(), amt = cents(g("amount"));
+      if (!id) { refusedSales.push({ line: ln, id: "(blank)", reason: "no order id" }); continue; }
+      if (sales.has(id)) { refusedSales.push({ line: ln, id, reason: "duplicate order id — the first row was kept" }); continue; }
+      if (day === null) { refusedSales.push({ line: ln, id, reason: "date unreadable: “" + g("date") + "”" }); continue; }
+      if (!emp) { refusedSales.push({ line: ln, id, reason: "no employee on the row" }); continue; }
+      if (pay !== "card" && pay !== "cash") { refusedSales.push({ line: ln, id, reason: "payment unreadable: “" + g("payment") + "”" }); continue; }
+      if (amt === null || amt < 1) { refusedSales.push({ line: ln, id, reason: "amount unreadable: “" + g("amount") + "”" }); continue; }
+      sales.set(id, { id, day, customer: g("customer"), employee: emp, payment: pay, amount: amt, refunded: 0 });
+    }
+    const refunds = new Map(); // refund id -> record (kept, insertion order = file order)
+    let refundRows = 0;
+    for (let r = 1; r < rRows.length; r++) {
+      const row = rRows[r]; refundRows++;
+      const ln = r + 1;
+      const g = n => (row[ri(n)] || "").trim();
+      const id = g("refund"), day = dayNum(g("date")), emp = g("employee");
+      const meth = g("method").toLowerCase(), amt = cents(g("amount"));
+      if (!id) { refusedRefunds.push({ line: ln, id: "(blank)", reason: "no refund id" }); continue; }
+      if (refunds.has(id)) { refusedRefunds.push({ line: ln, id, reason: "duplicate refund id — the first row was kept" }); continue; }
+      if (day === null) { refusedRefunds.push({ line: ln, id, reason: "date unreadable: “" + g("date") + "”" }); continue; }
+      if (!emp) { refusedRefunds.push({ line: ln, id, reason: "no employee on the row" }); continue; }
+      if (meth !== "card" && meth !== "cash" && meth !== "credit") { refusedRefunds.push({ line: ln, id, reason: "method unreadable: “" + g("method") + "”" }); continue; }
+      if (amt === null || amt < 1) { refusedRefunds.push({ line: ln, id, reason: "amount unreadable: “" + g("amount") + "”" }); continue; }
+      refunds.set(id, { id, day, date: g("date"), order: g("order"), customer: g("customer"), employee: emp, method: meth, amount: amt });
+    }
+    return { sales, refunds, refusedSales, refusedRefunds, salesRows, refundRows };
+  }
+
+  function audit(salesCsv, refundsCsv, settings) {
+    const S = Object.assign({}, DEF, settings || {});
+    const P = parse(salesCsv, refundsCsv);
+    const kept = [...P.refunds.values()];
+
+    // per-customer counts (kept refunds, non-blank customer, lowercased)
+    const custCount = new Map(), custTotal = new Map(), custFirst = new Map();
+    for (const R of kept) {
+      const key = R.customer.toLowerCase();
+      if (!key) continue;
+      custCount.set(key, (custCount.get(key) || 0) + 1);
+      custTotal.set(key, (custTotal.get(key) || 0) + R.amount);
+      if (!custFirst.has(key)) custFirst.set(key, R.customer);
+    }
+    // flags, file order (running totals + dup tuples)
+    const seenTuple = new Set();
+    for (const R of kept) {
+      R.tags = [];
+      const sale = R.order ? P.sales.get(R.order) : undefined;
+      if (!sale) {
+        R.tags.push("ORPHAN"); R.saleAmount = -1; R.days = 0;
+      } else {
+        R.saleAmount = sale.amount;
+        R.days = R.day - sale.day;
+        sale.refunded += R.amount;
+        if (sale.refunded > sale.amount) R.tags.push("OVER");
+        if (R.days < 0) R.tags.push("EARLY");
+        else if (R.days > S.windowDays) R.tags.push("LATE");
+        if (R.method === "cash" && sale.payment === "card") R.tags.push("METHOD");
+      }
+      const tup = R.order.toLowerCase() + "|" + R.amount + "|" + R.date;
+      if (seenTuple.has(tup)) R.tags.push("DUP");
+      seenTuple.add(tup);
+      const key = R.customer.toLowerCase();
+      if (key && (custCount.get(key) || 0) >= S.repeatN) R.tags.push("REPEAT");
+    }
+    // canonical tag order
+    const ORDER = ["ORPHAN", "OVER", "EARLY", "LATE", "METHOD", "DUP", "REPEAT"];
+    for (const R of kept) R.tags.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+
+    // employee table
+    const emps = new Map();
+    const emp = n => { if (!emps.has(n)) emps.set(n, { employee: n, sales: 0, refunds: 0 }); return emps.get(n); };
+    for (const s of P.sales.values()) emp(s.employee).sales += s.amount;
+    for (const R of kept) emp(R.employee).refunds += R.amount;
+    const withSales = [];
+    for (const e of emps.values()) {
+      e.rate_tenths = e.sales > 0 ? pctTenths(e.refunds, e.sales) : -1;
+      if (e.sales > 0) withSales.push(e.rate_tenths);
+    }
+    withSales.sort((a, b) => a - b);
+    let median = -1;
+    if (withSales.length) {
+      const n = withSales.length;
+      median = n % 2 ? withSales[(n - 1) / 2] : halfUpDiv(withSales[n / 2 - 1] + withSales[n / 2], 2);
+    }
+    for (const e of emps.values()) {
+      e.outlier = e.refunds > 0 && (e.sales === 0 ||
+        (median >= 0 && e.rate_tenths > 0 && e.rate_tenths >= S.outlierK * median));
+    }
+    const employees = [...emps.values()].sort((a, b) => b.refunds - a.refunds
+      || (a.employee.toLowerCase() < b.employee.toLowerCase() ? -1 : a.employee.toLowerCase() > b.employee.toLowerCase() ? 1 : 0));
+
+    const suspects = kept.filter(R => R.tags.length)
+      .sort((a, b) => b.amount - a.amount || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .map(R => ({ id: R.id, date: R.date, order: R.order, customer: R.customer, employee: R.employee,
+                   method: R.method, amount: R.amount, saleAmount: R.saleAmount, days: R.days, tags: R.tags.slice() }));
+    const repeats = [...custCount.keys()].filter(k => custCount.get(k) >= S.repeatN)
+      .map(k => ({ customer: custFirst.get(k), count: custCount.get(k), total: custTotal.get(k) }))
+      .sort((a, b) => b.total - a.total || (a.customer.toLowerCase() < b.customer.toLowerCase() ? -1 : a.customer.toLowerCase() > b.customer.toLowerCase() ? 1 : 0));
+
+    const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+    const salesTotal = sum([...P.sales.values()], s => s.amount);
+    const refundTotalParse = sum(kept, R => R.amount);
+    const tagTotal = t => sum(kept.filter(R => R.tags.includes(t)), R => R.amount);
+    const tagCount = t => kept.filter(R => R.tags.includes(t)).length;
+    const suspectTotal = sum(suspects, s => s.amount);
+
+    const counts = { salesRows: P.salesRows, refundRows: P.refundRows,
+      keptSales: P.sales.size, keptRefunds: kept.length,
+      refusedSales: P.refusedSales.length, refusedRefunds: P.refusedRefunds.length,
+      orphan: tagCount("ORPHAN"), over: tagCount("OVER"), early: tagCount("EARLY"),
+      late: tagCount("LATE"), method: tagCount("METHOD"), dup: tagCount("DUP"),
+      repeat: tagCount("REPEAT"), suspect: suspects.length,
+      clean: kept.length - suspects.length,
+      outlierEmployees: employees.filter(e => e.outlier).length,
+      repeatCustomers: repeats.length };
+    const money = { salesTotal, refundTotal: refundTotalParse, suspectTotal,
+      orphanTotal: tagTotal("ORPHAN"), overTotal: tagTotal("OVER"), earlyTotal: tagTotal("EARLY"),
+      lateTotal: tagTotal("LATE"), methodTotal: tagTotal("METHOD"), dupTotal: tagTotal("DUP"),
+      repeatTotal: tagTotal("REPEAT") };
+
+    // self-audit
+    const rowsTie = counts.keptSales + counts.refusedSales === counts.salesRows
+      && counts.keptRefunds + counts.refusedRefunds === counts.refundRows;
+    const moneyTie = refundTotalParse === sum(kept, R => R.amount);
+    const suspectTie = counts.suspect === suspects.length && suspectTotal === sum(suspects, s => s.amount);
+    const refShareR = counts.refundRows ? pctTenths(counts.refusedRefunds, counts.refundRows) : 0;
+    const refShareS = counts.salesRows ? pctTenths(counts.refusedSales, counts.salesRows) : 0;
+    const refusalOk = refShareR <= 100 && refShareS <= 100;
+    const trusted = rowsTie && moneyTie && suspectTie && refusalOk;
+    let banner = "";
+    const suspectShare_tenths = money.refundTotal ? pctTenths(suspectTotal, money.refundTotal) : 0;
+    if (!trusted) {
+      banner = "DO NOT TRUST THIS AUDIT — " + (!rowsTie ? "the row buckets do not tie."
+        : !moneyTie ? "the money self-audit does not tie."
+        : !suspectTie ? "the suspect list does not tie to its own counts."
+        : "too many rows refused (" + fmtPctT(refShareR > refShareS ? refShareR : refShareS) + "). Fix the export and run it again.");
+    } else if (suspectShare_tenths > 100) {
+      banner = "DO NOT WRITE THESE OFF — " + counts.suspect + " refunds totaling " + fmtMoney(suspectTotal)
+        + " need a second look before they go in the books as the cost of doing business.";
+    }
+
+    return { settings: S, counts, money,
+      refundShare_tenths: salesTotal ? pctTenths(money.refundTotal, salesTotal) : 0,
+      suspectShare_tenths, median_tenths: median,
+      suspects, employees, repeats,
+      refusedSales: P.refusedSales, refusedRefunds: P.refusedRefunds,
+      recon: { rowsTie, moneyTie, suspectTie, refusedShareRefunds_tenths: refShareR,
+               refusedShareSales_tenths: refShareS, trusted, banner } };
+  }
+
+  root.RR = { audit, _cents: cents, _dayNum: dayNum, _halfUpDiv: halfUpDiv,
+    _fmtPctT: fmtPctT, _fmtMoney: fmtMoney };
+})(typeof window !== "undefined" ? window : (typeof module !== "undefined" ? module.exports : this));
+</script>
+<script>
+const SAMPLE_S = "Order,Date,Customer,Employee,Payment,Amount\nS-0250,2026-01-12,,Harriet V.,card,30.44\nS-0275,2026-01-14,Yael Jessop,Harriet V.,card,95.60\nS-0183,2026-01-15,,Maya R.,card,252.39\nS-0226,2026-01-15,,Cole B.,cash,513.13\nS-0216,2026-01-16,,Cole B.,cash,473.48\nS-0243,2026-01-16,,Cole B.,card,192.64\nS-0304,2026-01-17,,Dustin K.,card,473.48\nS-0307,2026-01-18,,Dustin K.,card,408.12\nS-0331,2026-01-18,,Priya S.,card,331.46\nS-0173,2026-01-19,,Maya R.,card,513.35\nS-0188,2026-01-19,Alder Quill,Maya R.,card,330.12\nS-0019,2026-01-20,Alder Ashdown,Harriet V.,card,54.20\nS-0285,2026-01-21,,Harriet V.,card,21.05\nS-0326,2026-01-23,,Priya S.,card,258.11\nS-0203,2026-01-24,,Cole B.,card,126.82\nS-0311,2026-01-24,,Dustin K.,card,165.78\nS-0041,2026-01-26,Hollis Birchall,Harriet V.,card,54.20\nS-0164,2026-01-26,,Maya R.,card,372.98\nS-0230,2026-01-27,,Cole B.,cash,197.02\nS-0166,2026-01-28,Sorrel Orrell,Maya R.,card,150.60\nS-0170,2026-01-31,,Maya R.,card,529.65\nS-0056,2026-02-01,Mira Moor,Maya R.,card,146.80\nS-0158,2026-02-01,,Maya R.,cash,570.97\nS-0255,2026-02-02,,Harriet V.,card,342.74\nS-0020,2026-02-06,,Dustin K.,card,90.00\nS-0070,2026-02-07,Rhea Yarrow,Priya S.,card,115.80\nS-0320,2026-02-08,Greer Sutter,Priya S.,cash,143.36\nS-0001,2026-02-09,Nora Fennel,Cole B.,card,76.00\nS-0259,2026-02-09,,Harriet V.,card,582.67\nS-0155,2026-02-10,,Maya R.,cash,78.97\nS-0267,2026-02-11,,Harriet V.,card,282.64\nS-0042,2026-02-12,,Dustin K.,card,90.00\nS-0197,2026-02-12,Dov Nance,Maya R.,card,459.51\nS-0097,2026-02-13,Bryn Pike,Dustin K.,card,90.00\nS-0234,2026-02-15,,Cole B.,card,288.97\nS-0241,2026-02-17,,Cole B.,card,465.77\nS-0057,2026-02-18,,Cole B.,card,117.60\nS-0125,2026-02-19,Kira Garrow,Maya R.,card,146.80\nS-0021,2026-02-23,,Priya S.,card,115.80\nS-0071,2026-02-24,,Maya R.,card,146.80\nS-0136,2026-02-24,Avery Lund,Cole B.,card,77.25\nS-0287,2026-02-24,Alder Ashdown,Harriet V.,card,150.46\nS-0231,2026-02-25,Mira Ellery,Cole B.,cash,586.04\nS-0300,2026-02-26,,Dustin K.,card,229.80\nS-0335,2026-02-30,,Priya S.,card,41.00\nS-0016,2026-03-01,,Priya S.,card,129.00\nS-0043,2026-03-01,,Priya S.,card,115.80\nS-0098,2026-03-02,,Priya S.,card,115.80\nS-0277,2026-03-02,,Harriet V.,card,188.78\nS-0182,2026-03-03,,Maya R.,card,452.03\nS-0215,2026-03-05,Ines Ashdown,Cole B.,card,219.35\nS-0247,2026-03-05,,Harriet V.,cash,56.18\nS-0252,2026-03-05,,Harriet V.,card,280.05\nS-0218,2026-03-06,,Cole B.,card,396.97\nS-0058,2026-03-07,,Harriet V.,card,122.60\nS-0325,2026-03-07,Hollis Birchall,Priya S.,cash,328.64\nS-0126,2026-03-08,,Cole B.,card,117.60\nS-0022,2026-03-12,Bryn Hale,Maya R.,card,146.80\nS-0035,2026-03-13,,Dustin K.,card,115.80\nS-0072,2026-03-13,,Cole B.,card,117.60\nS-0085,2026-03-14,Willa Kestrel,Priya S.,card,146.80\nS-0321,2026-03-15,,Priya S.,cash,90.35\nS-0002,2026-03-16,Nora Fennel,Maya R.,card,131.00\nS-0291,2026-03-16,,Harriet V.,card,503.17\nS-0294,2026-03-17,,Dustin K.,card,374.50\nS-0044,2026-03-18,Ines Iverson,Maya R.,card,146.80\nS-0162,2026-03-18,,Maya R.,card,347.29\nS-0099,2026-03-19,,Maya R.,card,146.80\nS-0112,2026-03-20,Greer Crane,Dustin K.,card,115.80\nS-0221,2026-03-20,,Cole B.,cash,539.88\nS-0137,2026-03-21,,Maya R.,card,38.00\nS-0288,2026-03-23,,Harriet V.,card,307.56\nS-0059,2026-03-24,Nash Thorne,Dustin K.,card,94.20\nS-0222,2026-03-24,,Cole B.,card,183.53\nS-0303,2026-03-24,Flint Lindqvist,Dustin K.,cash,383.25\nS-0127,2026-03-25,,Harriet V.,card,122.60\nS-0161,2026-03-25,,Maya R.,card,484.59\nS-0023,2026-03-29,,Cole B.,card,117.60\nS-0036,2026-03-30,,Priya S.,card,146.80\nS-0073,2026-03-30,Sorrel Garrow,Harriet V.,card,122.60\nS-0086,2026-03-31,,Maya R.,card,117.60\nS-0045,2026-04-04,,Cole B.,card,117.60\nS-0006,2026-04-05,Gil Marsh,Priya S.,card,57.00\nS-0100,2026-04-05,Carys Wick,Cole B.,card,117.60\nS-0113,2026-04-06,,Priya S.,card,146.80\nS-0310,2026-04-06,,Dustin K.,cash,512.32\nS-0328,2026-04-07,Jorah Pike,Priya S.,card,341.35\nS-0264,2026-04-08,,Harriet V.,card,415.73\nS-0014,2026-04-10,,Dustin K.,card,60.00\nS-0060,2026-04-10,,Priya S.,card,120.00\nS-0128,2026-04-11,Lowell Nance,Dustin K.,card,94.20\nS-0251,2026-04-12,,Harriet V.,card,175.66\nS-0296,2026-04-12,Dov Vexley,Dustin K.,card,412.60\nS-0174,2026-04-13,,Maya R.,card,76.43\nS-0024,2026-04-15,,Harriet V.,card,122.60\nS-0037,2026-04-16,Greer Sutter,Maya R.,card,117.60\nS-0074,2026-04-16,,Dustin K.,card,94.20\nS-0087,2026-04-17,,Cole B.,card,122.60\nS-0283,2026-04-17,,Harriet V.,card,272.04\nS-0327,2026-04-17,Ines Iverson,Priya S.,card,348.21\nS-0046,2026-04-21,,Harriet V.,card,122.60\nS-0101,2026-04-22,,Harriet V.,card,122.60\nS-0239,2026-04-22,Odette Sutter,Cole B.,cash,270.08\nS-0253,2026-04-22,,Harriet V.,card,319.32\nS-0114,2026-04-23,,Maya R.,card,117.60\nS-0270,2026-04-25,Una Moor,Harriet V.,card,379.43\nS-0061,2026-04-27,,Maya R.,card,73.00\nS-0129,2026-04-28,,Priya S.,card,120.00\nS-0145,2026-04-28,,Maya R.,card,583.09\nS-0003,2026-04-30,Nora Fennel,Priya S.,card,92.00\nS-0185,2026-04-30,,Maya R.,card,147.52\nS-0211,2026-04-30,,Cole B.,cash,349.33\nS-0025,2026-05-02,Carys Orrell,Dustin K.,card,94.20\nS-0038,2026-05-03,,Cole B.,card,122.60\nS-0075,2026-05-03,,Priya S.,card,120.00\nS-0147,2026-05-03,,Maya R.,card,197.04\nS-0088,2026-05-04,Yael Rowan,Harriet V.,card,94.20\nS-0266,2026-05-04,,Harriet V.,cash,64.68\nS-0047,2026-05-08,Jorah Pike,Dustin K.,card,94.20\nS-0102,2026-05-09,,Dustin K.,card,94.20\nS-0191,2026-05-09,,Maya R.,card,106.64\nS-0009,2026-05-10,Tess Kwan,Priya S.,card,47.00\nS-0115,2026-05-10,Hollis Jessop,Cole B.,card,122.60\nS-0165,2026-05-11,,Maya R.,cash,371.61\nS-0261,2026-05-12,Rhea Pike,Harriet V.,card,91.01\nS-0168,2026-05-13,,Maya R.,cash,253.88\nS-0256,2026-05-13,,Harriet V.,card,361.35\nS-0276,2026-05-13,Zora Quill,Harriet V.,card,164.88\nS-0284,2026-05-13,,Harriet V.,card,589.04\nS-0062,2026-05-14,Odette Crane,Cole B.,card,93.92\nS-0130,2026-05-15,,Maya R.,card,73.00\nS-0187,2026-05-15,,Maya R.,cash,412.41\nS-0160,2026-05-16,,Maya R.,card,62.28\nS-0217,2026-05-16,,Cole B.,card,160.80\nS-0319,2026-05-17,,Priya S.,card,251.68\nS-0026,2026-05-19,,Priya S.,card,120.00\nS-0286,2026-05-19,,Harriet V.,card,40.01\nS-0039,2026-05-20,,Harriet V.,card,94.20\nS-0076,2026-05-20,Theo Nance,Maya R.,card,73.00\nS-0011,2026-05-21,,Cole B.,card,96.00\nS-0089,2026-05-21,,Dustin K.,card,120.00\nS-0298,2026-05-21,,Dustin K.,card,517.03\nS-0334,2026-05-21,,Harriet V.,check,73.50\nS-0305,2026-05-24,,Dustin K.,card,579.77\nS-0308,2026-05-24,,Dustin K.,card,89.77\nS-0048,2026-05-25,,Priya S.,card,120.00\nS-0141,2026-05-25,,Maya R.,card,450.92\nS-0224,2026-05-25,,Cole B.,card,268.30\nS-0103,2026-05-26,Dov Fenwick,Priya S.,card,120.00\nS-0202,2026-05-26,,Cole B.,card,285.09\nS-0205,2026-05-26,,Cole B.,card,196.00\nS-0116,2026-05-27,,Harriet V.,card,94.20\nS-0329,2026-05-29,,Priya S.,card,536.41\nS-0007,2026-05-30,Gil Marsh,Maya R.,card,95.00\nS-0263,2026-05-30,Theo Fenwick,Harriet V.,card,513.01\nS-0063,2026-05-31,,Harriet V.,card,94.00\nS-0227,2026-05-31,,Cole B.,cash,394.05\nS-0131,2026-06-01,Mira Underhill,Cole B.,card,93.92\nS-0220,2026-06-04,,Cole B.,card,560.14\nS-0027,2026-06-05,,Maya R.,card,73.00\nS-0297,2026-06-05,,Dustin K.,cash,76.05\nS-0301,2026-06-05,Effie Ellery,Dustin K.,card,298.18\nS-0077,2026-06-06,,Cole B.,card,93.92\nS-0152,2026-06-06,,Maya R.,cash,452.40\nS-0090,2026-06-07,,Priya S.,card,73.00\nS-0199,2026-06-07,,Cole B.,card,394.78\nS-0015,2026-06-09,,Maya R.,card,57.00\nS-0258,2026-06-09,,Harriet V.,cash,439.89\nS-0317,2026-06-09,,Priya S.,card,136.03\nS-0323,2026-06-09,,Priya S.,card,49.41\nS-0049,2026-06-11,,Maya R.,card,73.00\nS-0104,2026-06-12,,Maya R.,card,73.00\nS-0233,2026-06-12,Nash Lindqvist,Cole B.,card,503.74\nS-0117,2026-06-13,,Dustin K.,card,120.00\nS-0190,2026-06-14,,Maya R.,card,210.27\nS-0295,2026-06-15,Carys Orrell,Dustin K.,cash,285.26\nS-0064,2026-06-17,,Dustin K.,card,74.60\nS-0208,2026-06-17,Flint Dunmore,Cole B.,cash,426.93\nS-0132,2026-06-18,,Harriet V.,card,94.00\nS-0236,2026-06-18,,Cole B.,card,524.19\nS-0150,2026-06-19,,Maya R.,card,568.05\nS-0206,2026-06-19,Effie Underhill,Cole B.,card,435.15\nS-0004,2026-06-20,Nora Fennel,Priya S.,card,61.00\nS-0153,2026-06-21,,Maya R.,card,361.40\nS-0193,2026-06-21,,Maya R.,card,237.61\nS-0028,2026-06-22,Dov Vexley,Cole B.,card,93.92\nS-0078,2026-06-23,,Harriet V.,card,94.00\nS-0091,2026-06-24,Zora Ashdown,Maya R.,card,93.92\nS-0177,2026-06-24,Willa Sutter,Maya R.,card,521.50\nS-0012,2026-06-25,,Maya R.,card,87.00\nS-0274,2026-06-27,Willa Crane,Harriet V.,cash,332.82\nS-0050,2026-06-28,Kira Wick,Cole B.,card,93.92\nS-0289,2026-06-28,,Harriet V.,card,200.35\nS-0105,2026-06-29,,Cole B.,card,93.92\nS-0257,2026-06-29,Pell Birchall,Harriet V.,card,550.65\nS-0118,2026-06-30,Ines Quill,Priya S.,card,73.00\nS-0201,2026-07-01,,Cole B.,cash,22.89\nS-0228,2026-07-01,Kira Orrell,Cole B.,cash,424.86\nS-0154,2026-07-02,Odette Kestrel,Maya R.,card,259.77\nS-0212,2026-07-02,,Cole B.,card,247.23\nS-0139,2026-07-03,,Maya R.,card,98.77\nS-0143,2026-07-03,,Maya R.,card,445.05\nS-0017,2026-07-04,,Maya R.,card,171.00\nS-0065,2026-07-04,Pell Jessop,Priya S.,card,72.40\nS-0133,2026-07-05,,Dustin K.,card,74.60\nS-0029,2026-07-09,,Harriet V.,card,94.00\nS-0232,2026-07-09,,Cole B.,card,517.44\nS-0312,2026-07-09,,Dustin K.,cash,583.04\nS-0333,2026-07-09,,Cole B.,card,void\nS-0079,2026-07-10,Una Underhill,Dustin K.,card,74.60\nS-0092,2026-07-11,,Cole B.,card,94.00\nS-0175,2026-07-13,Una Ellery,Maya R.,cash,353.45\nS-0235,2026-07-14,,Cole B.,card,14.45\nS-0269,2026-07-14,,Harriet V.,card,315.75\nS-0051,2026-07-15,,Harriet V.,card,94.00\nS-0106,2026-07-16,Effie Moor,Harriet V.,card,94.00\nS-0119,2026-07-17,,Maya R.,card,93.92\nS-0179,2026-07-19,Yael Birchall,Maya R.,card,104.99\nS-0066,2026-07-21,,Maya R.,card,134.80\nS-0159,2026-07-21,Quin Ashdown,Maya R.,card,90.12\nS-0192,2026-07-21,Bryn Yarrow,Maya R.,card,11.09\nS-0134,2026-07-22,Nash Dunmore,Priya S.,card,72.40\nS-0008,2026-07-24,Gil Marsh,Maya R.,card,52.00\nS-0167,2026-07-24,,Maya R.,card,133.83\nS-0169,2026-07-24,,Maya R.,card,421.43\nS-0309,2026-07-24,,Dustin K.,card,456.38\nS-0157,2026-07-25,Pell Rowan,Maya R.,card,404.57\nS-0030,2026-07-26,,Dustin K.,card,74.60\nS-0209,2026-07-26,Greer Kestrel,Cole B.,card,425.84\nS-0080,2026-07-27,,Priya S.,card,72.40\nS-0262,2026-07-27,Sorrel Wick,Harriet V.,card,396.55\nS-0093,2026-07-28,,Harriet V.,card,74.60\nS-0010,2026-07-29,Tess Kwan,Priya S.,card,47.00\nS-0052,2026-08-01,,Dustin K.,card,74.60\nS-0107,2026-08-02,,Dustin K.,card,74.60\nS-0120,2026-08-03,,Cole B.,card,94.00\nS-0249,2026-08-03,,Harriet V.,card,450.89\nS-0067,2026-08-07,,Cole B.,card,54.20\nS-0163,2026-08-07,Rhea Hale,Maya R.,card,121.97\nS-0040,2026-08-08,,Harriet V.,card,103.88\nS-0238,2026-08-08,,Cole B.,card,78.20\nS-0013,2026-08-09,,Harriet V.,card,59.00\nS-0245,2026-08-09,,Cole B.,card,593.89\nS-0178,2026-08-10,,Maya R.,cash,551.06\nS-0031,2026-08-12,Effie Ellery,Priya S.,card,72.40\nS-0081,2026-08-13,,Maya R.,card,134.80\nS-0223,2026-08-13,,Cole B.,card,466.39\nS-0280,2026-08-13,,Harriet V.,card,126.59\nS-0055,2026-08-14,,Maya R.,card,133.08\nS-0094,2026-08-14,Alder Iverson,Dustin K.,card,72.40\nS-0324,2026-08-16,,Priya S.,cash,477.49\nS-0053,2026-08-18,Lowell Fenwick,Priya S.,card,72.40\nS-0108,2026-08-19,,Priya S.,card,72.40\nS-0219,2026-08-19,,Cole B.,cash,484.82\nS-0069,2026-08-20,,Priya S.,card,171.88\nS-0121,2026-08-20,Jorah Yarrow,Harriet V.,card,74.60\nS-0214,2026-08-23,,Cole B.,card,93.81\nS-0005,2026-08-24,Nora Fennel,Maya R.,card,87.00\nS-0068,2026-08-24,Quin Quill,Harriet V.,card,90.00\nS-0096,2026-08-26,,Harriet V.,card,137.36\nS-0322,2026-08-26,,Priya S.,card,88.32\nS-0032,2026-08-29,,Maya R.,card,134.80\nS-0082,2026-08-30,Vance Dunmore,Cole B.,card,54.20\nS-0318,2026-08-30,,Priya S.,card,153.92\nS-0018,2026-08-31,,Cole B.,card,153.00\nS-0095,2026-08-31,,Priya S.,card,134.80\nS-0186,2026-08-31,Zora Iverson,Maya R.,card,102.84\nS-0124,2026-09-01,,Dustin K.,card,118.36\nS-0181,2026-09-01,,Maya R.,card,417.95\nS-0054,2026-09-04,,Maya R.,card,134.80\nS-0109,2026-09-05,Flint Thorne,Maya R.,card,134.80\nS-0122,2026-09-06,,Dustin K.,card,72.40\nS-0142,2026-09-06,,Maya R.,card,285.07\nS-0135,2026-09-07,,Cole B.,card,156.88\nS-0265,2026-09-07,,Harriet V.,card,103.90\nS-0314,2026-09-10,,Dustin K.,cash,514.57\nS-0273,2026-09-12,,Harriet V.,card,290.27\nS-0041,2026-09-14,,Maya R.,card,88.00\nS-0196,2026-09-14,Carys Garrow,Maya R.,card,318.89\nS-0033,2026-09-15,,Cole B.,card,54.20\nS-0149,2026-09-15,,Maya R.,cash,574.29\nS-0290,2026-09-15,Bryn Hale,Harriet V.,card,471.77\nS-0083,2026-09-16,,Harriet V.,card,90.00\nS-0237,2026-09-17,,Cole B.,card,122.55\nS-0138,2026-09-21,,Maya R.,card,56.08\nS-0180,2026-09-21,,Maya R.,cash,452.48\nS-0195,2026-09-21,,Maya R.,card,412.44\nS-0110,2026-09-22,,Cole B.,card,54.20\nS-0140,2026-09-22,,Maya R.,card,481.48\nS-0123,2026-09-23,,Priya S.,card,134.80\nS-0194,2026-09-24,,Maya R.,cash,346.30\nS-0204,2026-09-26,,Cole B.,card,111.78\nS-0248,2026-09-27,,Harriet V.,card,285.05\nS-0278,2026-09-27,,Harriet V.,card,528.55\nS-0229,2026-09-28,Lowell Vexley,Cole B.,card,354.58\nS-0254,2026-09-29,,Harriet V.,card,11.88\nS-0316,2026-09-30,,Priya S.,card,18.01\nS-0034,2026-10-02,Flint Lindqvist,Harriet V.,card,90.00\nS-0151,2026-10-02,,Maya R.,card,425.07\nS-0084,2026-10-03,,Dustin K.,card,115.80\nS-0171,2026-10-04,,Maya R.,card,185.15\nS-0146,2026-10-05,,Maya R.,card,62.90\nS-0148,2026-10-07,,Maya R.,cash,266.34\nS-0189,2026-10-07,,Maya R.,card,213.00\nS-0111,2026-10-09,,Harriet V.,card,90.00\nS-0330,2026-10-12,Kira Wick,Priya S.,cash,392.07\nS-0271,2026-10-13,Vance Thorne,Harriet V.,cash,16.06\nS-0213,2026-10-14,,Cole B.,card,456.57\nS-0281,2026-10-15,,Harriet V.,card,435.63\nS-0156,2026-10-20,,Maya R.,card,571.11\nS-0225,2026-10-22,Jorah Hale,Cole B.,card,84.40\nS-0302,2026-10-22,,Dustin K.,card,472.70\nS-0184,2026-10-24,,Maya R.,card,178.44\nS-0207,2026-10-28,,Cole B.,cash,77.26\nS-0306,2026-10-29,,Dustin K.,card,210.09\nS-0244,2026-10-30,,Cole B.,card,371.95\nS-0176,2026-10-31,Vance Lindqvist,Maya R.,card,577.06\nS-0272,2026-10-31,,Harriet V.,card,554.12\nS-0313,2026-11-01,,Dustin K.,card,435.02\nS-0200,2026-11-02,,Cole B.,card,486.90\nS-0210,2026-11-03,Hollis Rowan,Cole B.,card,37.51\nS-0268,2026-11-03,,Harriet V.,cash,63.49\nS-0279,2026-11-03,,Harriet V.,cash,373.40\nS-0282,2026-11-04,,Harriet V.,card,226.93\nS-0242,2026-11-06,,Cole B.,cash,391.89\nS-0293,2026-11-08,,Dustin K.,cash,511.60\nS-0144,2026-11-10,,Maya R.,card,343.40\nS-0172,2026-11-10,Theo Vexley,Maya R.,card,113.65\nS-0240,2026-11-11,,Cole B.,card,575.54\nS-0299,2026-11-12,,Dustin K.,card,493.60\nS-0260,2026-11-13,Quin Iverson,Harriet V.,card,534.46\nS-0198,2026-11-16,,Maya R.,card,379.94\nS-0246,2026-11-16,,Cole B.,card,106.22\nS-0292,2026-11-16,,Harriet V.,card,463.46\nS-0315,2026-11-16,,Dustin K.,card,623.73\nS-0332,2026-11-16,,Priya S.,card,576.70\n";
+const SAMPLE_R = "Refund,Date,Order,Customer,Employee,Method,Amount\nR-0022,2026-01-24,S-0019,Alder Ashdown,Maya R.,card,28.90\nR-0044,2026-01-30,S-0041,Hollis Birchall,Cole B.,card,28.90\nR-0059,2026-02-05,S-0056,Mira Moor,Harriet V.,card,51.85\nR-0073,2026-02-11,S-0070,Rhea Yarrow,Dustin K.,card,36.60\nR-0023,2026-02-13,S-0020,,Maya R.,card,44.75\nR-0001,2026-02-17,S-0001,Nora Fennel,Maya R.,card,43.00\nR-0100,2026-02-17,S-0097,Bryn Pike,Priya S.,card,44.75\nR-0045,2026-02-19,S-0042,,Cole B.,card,44.75\nR-0128,2026-02-23,S-0125,Kira Garrow,Marlowe Q.,card,51.85\nR-0060,2026-02-25,S-0057,,Harriet V.,card,25.45\nR-0074,2026-03-03,S-0071,,Dustin K.,card,51.85\nR-0024,2026-03-05,S-0021,,Maya R.,card,36.60\nR-0101,2026-03-09,S-0098,,Priya S.,card,36.60\nR-0046,2026-03-11,S-0043,,Cole B.,card,36.60\nR-0129,2026-03-15,S-0126,,Marlowe Q.,card,25.45\nR-0061,2026-03-17,S-0058,,Harriet V.,card,60.20\nR-0088,2026-03-19,S-0085,Willa Kestrel,Dustin K.,card,51.85\nR-0038,2026-03-21,S-0035,,Maya R.,card,36.60\nR-0075,2026-03-23,S-0072,,Dustin K.,card,25.45\nR-0025,2026-03-25,S-0022,Bryn Hale,Maya R.,card,51.85\nR-0115,2026-03-25,S-0112,Greer Crane,Priya S.,card,36.60\nR-0002,2026-03-28,S-0002,Nora Fennel,Maya R.,card,38.50\nR-0102,2026-03-29,S-0099,,Priya S.,card,51.85\nR-0047,2026-03-31,S-0044,Ines Iverson,Cole B.,card,51.85\nR-0130,2026-04-04,S-0127,,Marlowe Q.,card,60.20\nR-0062,2026-04-06,S-0059,Nash Thorne,Harriet V.,card,33.90\nR-0089,2026-04-08,S-0086,,Dustin K.,card,25.45\nR-0039,2026-04-10,S-0036,,Maya R.,card,51.85\nR-0076,2026-04-12,S-0073,Sorrel Garrow,Dustin K.,card,60.20\nR-0026,2026-04-14,S-0023,,Maya R.,card,25.45\nR-0116,2026-04-14,S-0113,,Priya S.,card,51.85\nR-0006,2026-04-15,S-0006,Gil Marsh,Dustin K.,card,52.00\nR-0103,2026-04-18,S-0100,Carys Wick,Priya S.,card,25.45\nR-0142,2026-04-19,S-0055,,,card,12.00\nR-0048,2026-04-20,S-0045,,Cole B.,card,25.45\nR-0131,2026-04-24,S-0128,Lowell Nance,Marlowe Q.,card,33.90\nR-0063,2026-04-26,S-0060,,Harriet V.,card,48.50\nR-0090,2026-04-28,S-0087,,Dustin K.,card,60.20\nR-0040,2026-04-30,S-0037,Greer Sutter,Maya R.,card,25.45\nR-0016,2026-05-01,S-0014,,Maya R.,card,41.00\nR-0077,2026-05-02,S-0074,,Dustin K.,card,33.90\nR-0027,2026-05-04,S-0024,,Maya R.,card,60.20\nR-0117,2026-05-04,S-0114,,Priya S.,card,25.45\nR-0104,2026-05-08,S-0101,,Priya S.,card,60.20\nR-0003,2026-05-09,S-0003,Nora Fennel,Cole B.,card,45.00\nR-0049,2026-05-10,S-0046,,Cole B.,card,60.20\nR-0132,2026-05-14,S-0129,,Marlowe Q.,card,48.50\nR-0009,2026-05-16,S-0009,Tess Kwan,Maya R.,card,28.00\nR-0064,2026-05-16,S-0061,,Harriet V.,card,31.25\nR-0091,2026-05-18,S-0088,Yael Rowan,Dustin K.,card,33.90\nR-0041,2026-05-20,S-0038,,Maya R.,card,60.20\nR-0078,2026-05-22,S-0075,,Dustin K.,card,48.50\nR-0028,2026-05-24,S-0025,Carys Orrell,Maya R.,card,33.90\nR-0118,2026-05-24,S-0115,Hollis Jessop,Priya S.,card,60.20\nR-0105,2026-05-28,S-0102,,Priya S.,card,33.90\nR-0011,2026-05-30,S-0011,,Harriet V.,card,96.00\nR-0050,2026-05-30,S-0047,Jorah Pike,Cole B.,card,33.90\nR-0133,2026-06-03,S-0130,,Marlowe Q.,card,31.25\nR-0065,2026-06-05,S-0062,Odette Crane,Harriet V.,card,67.99\nR-0012,2026-06-06,S-0011,,Marlowe Q.,card,48.00\nR-0092,2026-06-07,S-0089,,Dustin K.,card,48.50\nR-0042,2026-06-09,S-0039,,Maya R.,card,33.90\nR-0030,2026-06-11,S-0027,,Maya R.,card,31.25\nR-0079,2026-06-11,S-0076,Theo Nance,Dustin K.,card,31.25\nR-0141,2026-06-11,S-0054,,Dustin K.,gift,25.00\nR-0007,2026-06-13,S-0007,Gil Marsh,Priya S.,card,34.00\nR-0029,2026-06-13,S-0026,,Maya R.,card,48.50\nR-0119,2026-06-13,S-0116,,Priya S.,card,33.90\nR-0052,2026-06-17,S-0049,,Cole B.,card,31.25\nR-0106,2026-06-17,S-0103,Dov Fenwick,Priya S.,card,48.50\nR-0051,2026-06-19,S-0048,,Cole B.,card,48.50\nR-0018,2026-06-21,S-0016,,Maya R.,card,61.00\nR-0067,2026-06-23,S-0064,,Harriet V.,card,54.20\nR-0134,2026-06-23,S-0131,Mira Underhill,Marlowe Q.,card,67.99\nR-0066,2026-06-25,S-0063,,Harriet V.,card,22.50\nR-0093,2026-06-27,S-0090,,Dustin K.,card,31.25\nR-0081,2026-06-29,S-0078,,Dustin K.,card,22.50\nR-0031,2026-07-01,S-0028,Dov Vexley,Maya R.,card,67.99\nR-0080,2026-07-01,S-0077,,Dustin K.,card,67.99\nR-0120,2026-07-03,S-0117,,Priya S.,card,48.50\nR-0004,2026-07-05,S-0004,Nora Fennel,Harriet V.,card,52.50\nR-0108,2026-07-05,S-0105,,Priya S.,card,67.99\nR-0013,2026-07-07,S-0012,,Cole B.,card,62.50\nR-0014,2026-07-07,S-0012,,Marlowe Q.,card,62.50\nR-0053,2026-07-07,S-0050,Kira Wick,Cole B.,card,67.99\nR-0107,2026-07-07,S-0104,,Priya S.,card,31.25\nR-0136,2026-07-11,S-0133,,Marlowe Q.,card,54.20\nR-0019,2026-07-12,S-0017,,Dustin K.,cash,89.00\nR-0068,2026-07-13,S-0065,Pell Jessop,Harriet V.,card,19.80\nR-0135,2026-07-13,S-0132,,Marlowe Q.,card,22.50\nR-0095,2026-07-15,S-0092,,Dustin K.,card,22.50\nR-0021,2026-07-17,,,Marlowe Q.,cash,38.00\nR-0094,2026-07-17,S-0091,Zora Ashdown,Dustin K.,card,67.99\nR-0082,2026-07-19,S-0079,Una Underhill,Dustin K.,card,54.20\nR-0032,2026-07-21,S-0029,,Maya R.,card,22.50\nR-0122,2026-07-21,S-0119,,Priya S.,card,67.99\nR-0121,2026-07-23,S-0118,Ines Quill,Priya S.,card,31.25\nR-0017,2026-07-24,S-0015,,Harriet V.,card,52.00\nR-0109,2026-07-25,S-0106,Effie Moor,Priya S.,card,22.50\nR-0054,2026-07-27,S-0051,,Cole B.,card,22.50\nR-0008,2026-07-31,S-0008,Gil Marsh,Priya S.,card,40.00\nR-0137,2026-07-31,S-0134,Nash Dunmore,Marlowe Q.,card,19.80\nR-0069,2026-08-02,S-0066,,Harriet V.,card,73.10\nR-0013,2026-08-04,S-0051,,Maya R.,card,21.00\nR-0096,2026-08-04,S-0093,,Dustin K.,card,54.20\nR-0015,2026-08-06,S-0013,,Cole B.,card,34.00\nR-0083,2026-08-08,S-0080,,Dustin K.,card,19.80\nR-0033,2026-08-10,S-0030,,Maya R.,card,54.20\nR-0123,2026-08-10,S-0120,,Priya S.,card,22.50\nR-0010,2026-08-11,S-0010,Tess Kwan,Cole B.,card,28.00\nR-0110,2026-08-14,S-0107,,Priya S.,card,54.20\nR-0055,2026-08-16,S-0052,,Cole B.,card,54.20\nR-0043,2026-08-17,S-0040,,Maya R.,card,57.86\nR-0070,2026-08-22,S-0067,,Harriet V.,card,28.90\nR-0058,2026-08-23,S-0055,,Cole B.,card,61.51\nR-0097,2026-08-24,S-0094,Alder Iverson,Dustin K.,card,19.80\nR-0084,2026-08-28,S-0081,,Dustin K.,card,73.10\nR-0072,2026-08-29,S-0069,,Harriet V.,card,89.11\nR-0034,2026-08-30,S-0031,Effie Ellery,Maya R.,card,19.80\nR-0124,2026-08-30,S-0121,Jorah Yarrow,Priya S.,card,54.20\nR-0139,2026-09-02,S-0052,,Cole B.,card,-\nR-0111,2026-09-03,S-0108,,Priya S.,card,19.80\nR-0005,2026-09-04,S-0005,Nora Fennel,Harriet V.,card,33.00\nR-0099,2026-09-04,S-0096,,Dustin K.,card,50.67\nR-0056,2026-09-05,S-0053,Lowell Fenwick,Cole B.,card,19.80\nR-0127,2026-09-10,S-0124,,Priya S.,card,82.42\nR-0020,2026-09-11,S-0018,,Dustin K.,cash,64.00\nR-0071,2026-09-11,S-0068,Quin Quill,Harriet V.,card,44.75\nR-0244,2026-09-12,A-7781,Avery Lund,Priya S.,cash,214.50\nR-0098,2026-09-13,S-0095,,Dustin K.,card,73.10\nR-0138,2026-09-16,S-0135,,Marlowe Q.,card,75.86\nR-0085,2026-09-17,S-0082,Vance Dunmore,Dustin K.,card,28.90\nR-0035,2026-09-19,S-0032,,Maya R.,card,73.10\nR-0125,2026-09-19,S-0122,,Priya S.,card,19.80\nR-0112,2026-09-23,S-0109,Flint Thorne,Priya S.,card,73.10\nR-0057,2026-09-25,S-0054,,Cole B.,card,73.10\nR-0037,2026-10-07,S-0034,Flint Lindqvist,Maya R.,card,44.75\nR-0086,2026-10-07,S-0083,,Dustin K.,card,44.75\nR-0036,2026-10-09,S-0033,,Maya R.,card,28.90\nR-0126,2026-10-09,S-0123,,Priya S.,card,73.10\nR-0113,2026-10-13,S-0110,,Priya S.,card,28.90\nR-0087,2026-10-27,S-0084,,Dustin K.,card,36.60\nR-0114,2026-11-02,S-0111,,Priya S.,card,44.75\nR-0140,2026-13-05,S-0053,,Harriet V.,card,18.00\n";
+const $=id=>document.getElementById(id);
+const money=c=>(c<0?"-$":"$")+Math.abs(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pctT=t=>(t<0?"-":"")+Math.floor(Math.abs(t)/10)+"."+(Math.abs(t)%10)+"%";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let LAST=null;
+function settings(){
+  const n=(id,d,min)=>{const v=parseInt($(id).value,10);return isNaN(v)||v<min?d:v;};
+  return {windowDays:n("s_window",30,1),repeatN:n("s_repeat",3,2),outlierK:n("s_outlier",2,2)};
+}
+function run(){
+  const s=$("scsv").value,r=$("rcsv").value;
+  if(!s.trim()||!r.trim()){alert("Paste both files (or load the sample shop).");return;}
+  let R;
+  try{R=window.RR.audit(s,r,settings());}catch(e){alert(e.message);return;}
+  LAST=R;
+  $("out").style.display="block";
+  const b=$("banner");
+  if(R.recon.banner){b.style.display="block";b.textContent=R.recon.banner;b.className=R.recon.trusted?"verdict":"";}
+  else b.style.display="none";
+  $("t_ref").textContent=money(R.money.refundTotal);
+  $("t_ref_s").textContent=R.counts.keptRefunds+" refunds · "+pctT(R.refundShare_tenths)+" of "+money(R.money.salesTotal)+" in sales";
+  $("t_sus").textContent=money(R.money.suspectTotal);
+  $("t_sus_s").textContent=R.counts.suspect+" refunds flagged · "+pctT(R.suspectShare_tenths)+" of refund dollars · "+R.counts.clean+" clean";
+  $("t_emp").textContent=R.counts.outlierEmployees;
+  $("t_emp_s").textContent="shop median rate "+(R.median_tenths<0?"—":pctT(R.median_tenths))+" · flag at "+R.settings.outlierK+"× and up";
+  $("t_rep").textContent=R.counts.repeatCustomers;
+  $("t_rep_s").textContent=R.settings.repeatN+"+ refunds marks a repeat · "+R.counts.repeat+" refunds carry the flag";
+  $("susT").innerHTML=R.suspects.map(x=>{
+    const chips=x.tags.map(t=>'<span class="chip '+t+'">'+t+'</span>').join("");
+    return `<tr><td>${esc(x.id)}</td><td>${esc(x.date)}</td><td>${esc(x.order)||"—"}</td><td>${esc(x.customer)||"—"}</td><td>${esc(x.employee)}</td><td>${chips}</td><td class="n">${x.saleAmount<0?"no sale":money(x.saleAmount)}</td><td class="n"><b>${money(x.amount)}</b></td></tr>`;}).join("")
+    ||`<tr><td colspan="8" class="note">Nothing flagged at these settings.</td></tr>`;
+  $("empT").innerHTML=R.employees.map(e=>
+    `<tr><td>${esc(e.employee)}</td><td class="n">${money(e.sales)}</td><td class="n">${money(e.refunds)}</td><td class="n">${e.rate_tenths<0?"no sales rung":pctT(e.rate_tenths)}</td><td>${e.outlier?'<span class="chip out">OUTLIER</span>':""}</td></tr>`).join("");
+  $("repT").innerHTML=R.repeats.map(c=>
+    `<tr><td>${esc(c.customer)}</td><td class="n">${c.count}</td><td class="n">${money(c.total)}</td></tr>`).join("")
+    ||`<tr><td colspan="3" class="note">Nobody clears the threshold at these settings.</td></tr>`;
+  const refRows=R.refusedSales.map(r2=>`<tr><td>sales.csv</td><td class="n">${r2.line}</td><td>${esc(r2.id)}</td><td>${esc(r2.reason)}</td></tr>`)
+    .concat(R.refusedRefunds.map(r2=>`<tr><td>refunds.csv</td><td class="n">${r2.line}</td><td>${esc(r2.id)}</td><td>${esc(r2.reason)}</td></tr>`));
+  $("refT").innerHTML=refRows.join("")||`<tr><td colspan="4" class="note">Nothing refused.</td></tr>`;
+  const rc=R.recon;
+  $("recon").innerHTML=
+   `self-audit, run every time\n`+
+   `rows    sales ${R.counts.salesRows} in = ${R.counts.keptSales} kept + ${R.counts.refusedSales} refused · refunds ${R.counts.refundRows} in = ${R.counts.keptRefunds} kept + ${R.counts.refusedRefunds} refused  <span class="${rc.rowsTie?"ok":"bad"}">${rc.rowsTie?"ties":"DOES NOT TIE"}</span>\n`+
+   `money   refund total summed twice, compared  <span class="${rc.moneyTie?"ok":"bad"}">${rc.moneyTie?"to the cent":"DOES NOT TIE"}</span>\n`+
+   `flags   suspect count and dollars retallied from the list itself  <span class="${rc.suspectTie?"ok":"bad"}">${rc.suspectTie?"ties":"DOES NOT TIE"}</span>\n`+
+   `refused ${(rc.refusedShareRefunds_tenths/10).toFixed(1)}% of refund rows, ${(rc.refusedShareSales_tenths/10).toFixed(1)}% of sales rows  <span class="${(rc.refusedShareRefunds_tenths<=100&&rc.refusedShareSales_tenths<=100)?"ok":"bad"}">${(rc.refusedShareRefunds_tenths<=100&&rc.refusedShareSales_tenths<=100)?"within tolerance":"over 10% — do not trust"}</span>`;
+  window.__done=true;
+}
+$("sample").addEventListener("click",()=>{$("scsv").value=SAMPLE_S;$("rcsv").value=SAMPLE_R;$("fict").style.display="inline-block";window.__done=false;run();});
+$("go").addEventListener("click",()=>{window.__done=false;run();});
+for(const id of ["s_window","s_repeat","s_outlier"]) $(id).addEventListener("change",()=>{if(LAST){window.__done=false;run();}});
+$("dl").addEventListener("click",()=>{
+  if(!LAST){alert("Referee first.");return;}
+  const rows=[["Refund","Date","Order","Customer","Employee","Method","Amount","Sale amount","Days after sale","Flags"]].concat(
+    LAST.suspects.map(x=>[x.id,x.date,x.order,x.customer,x.employee,x.method,(x.amount/100).toFixed(2),x.saleAmount<0?"":(x.saleAmount/100).toFixed(2),x.saleAmount<0?"":x.days,x.tags.join("+")]));
+  const csv=rows.map(r2=>r2.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const b2=new Blob([csv],{type:"text/csv"});const u=URL.createObjectURL(b2);
+  const a=document.createElement("a");a.href=u;a.download="suspect_refunds.csv";a.click();URL.revokeObjectURL(u);
+});
+window.__loaded=true;
+</script></body></html>
