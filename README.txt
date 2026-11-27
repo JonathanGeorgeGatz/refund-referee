@@ -18,10 +18,10 @@ WHAT'S IN THIS FOLDER
                            an invented order number disappear)
 
 HOW TO USE IT ON YOUR OWN BOOKS
-1. Open Refund_Referee.html. Click "Load the sample shop" to see it work.
+1. Open Refund_Referee.html. Click "Try the sample business" to see it work.
 2. Export your sales as CSV with columns: Order, Date, Customer, Employee, Payment, Amount.
 3. Export your refunds with columns: Refund, Date, Order, Customer, Employee, Method, Amount.
-4. Paste both, set your return window, and read the flags. Every flag names its reason; the
+4. Drop both files in (or paste them), set your return window, and read the flags. Every flag names its reason; the
    download button gives you the suspect list as a CSV to take to your bookkeeper.
 
 If your export names its columns differently, hand your file and PROMPTS.txt's first prompt to

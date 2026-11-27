@@ -2,87 +2,264 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Refund Referee</title>
+<meta name="description" content="Free, offline refund referee: every refund matched back to the sale it claims it came from — orphans, over-refunds, late and early refunds, repeat refunders, employee outliers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2315191a'/%3E%3Cpath d='M18 10v44' stroke='%23e8ece6' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M21 12h28l-7 9 7 9H21z' fill='%23f08a24'/%3E%3C/svg%3E">
+<!-- IDENTITY: "Scoreboard" — stadium band, condensed type, split-flap scoreboard, penalty-card flags, turf green + scoreboard amber. (11-27 identity rule) -->
 <style>
-:root{--ink:#23222B;--dim:#6A6878;--line:#D9D5E2;--paper:#F6F4F9;--panel:#FFFFFF;--acc:#6042A6;--sig:#66788C;--warn:#A4312A;--ok:#2F6B4F;
---mono:"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);padding:26px 30px 60px}
-h1{font-size:26px;letter-spacing:-.01em}
-h1 small{font-size:14px;color:var(--dim);font-weight:400;margin-left:10px}
-.sub{color:var(--dim);font-size:14px;margin:4px 0 16px}
-#banner{display:none;background:var(--warn);color:#fff;font-weight:800;font-size:19px;padding:12px 18px;border-radius:10px;margin:0 0 16px}
-#banner.verdict{background:var(--acc)}
-.wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-textarea{width:100%;height:110px;font:12px/1.4 var(--mono);border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--ink)}
-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:5px}
-.bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
-.bar .f{display:flex;flex-direction:column;gap:5px}
-input[type=number]{font:15px var(--sans);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:92px}
-button{font:15px/1 var(--sans);font-weight:700;padding:11px 20px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-.note{font-size:13px;color:var(--dim)}
-#fict{display:none;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sig);border:1px solid var(--sig);border-radius:7px;padding:4px 10px}
-#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 20px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.tile .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.tile .v{font-size:29px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;padding:2px 0}
-.tile .s{font-size:12px;color:var(--dim);margin-top:3px}
-.tile.acc .v{color:var(--acc)} .tile.warn .v{color:var(--warn)} .tile.sig .v{color:var(--sig)}
-section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
-section h2{font-size:17px;margin-bottom:4px}
-section .why{font-size:13px;color:var(--dim);margin-bottom:10px}
+:root{
+  --bg:#f1f3ec; --surface:#ffffff; --surface-2:#eef1e8; --ink:#121814; --mute:#4c574f; --dim:#7a857c; --line:#d6dccf; --line-2:#e6eae0;
+  --turf:#17663b; --turf-2:#0f4d2c; --turf-soft:#e0f0e5; --amber:#f08a24; --amber-ink:#8a4705; --board:#15191a; --board-2:#1f2526; --board-ink:#e8ece6;
+  --red:#c42b2b; --red-bg:#fbe5e3; --orange:#b75a07; --orange-bg:#fcecd9; --blue:#2858b5; --blue-bg:#e4ecfb; --slate:#4b5d73; --slate-bg:#e6ebf1; --good:#17663b; --good-bg:#e0f0e5;
+  --r:6px; --shadow:0 2px 0 rgba(18,24,20,.06),0 12px 28px -18px rgba(18,24,20,.35);
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --c:"Avenir Next Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue Condensed Bold","Franklin Gothic Medium","Liberation Sans Narrow",sans-serif-condensed,"Arial",sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0c100e; --surface:#141a17; --surface-2:#1b231f; --ink:#edf2ee; --mute:#a8b4ab; --dim:#748077; --line:#27312b; --line-2:#1f2823;
+  --turf:#3fbf74; --turf-2:#2b9a59; --turf-soft:#12301f; --amber:#ffa23a; --amber-ink:#ffbf73; --board:#080a0a; --board-2:#141818;
+  --red:#ff6b62; --red-bg:#341615; --orange:#f5a04a; --orange-bg:#33220f; --blue:#7aa7ff; --blue-bg:#14213b; --slate:#a3b4c9; --slate-bg:#1d2530; --good:#3fbf74; --good-bg:#12301f;
+  --shadow:0 2px 0 rgba(0,0,0,.35),0 14px 30px -16px rgba(0,0,0,.7);}}
+:root[data-theme=dark]{
+  --bg:#0c100e; --surface:#141a17; --surface-2:#1b231f; --ink:#edf2ee; --mute:#a8b4ab; --dim:#748077; --line:#27312b; --line-2:#1f2823;
+  --turf:#3fbf74; --turf-2:#2b9a59; --turf-soft:#12301f; --amber:#ffa23a; --amber-ink:#ffbf73; --board:#080a0a; --board-2:#141818;
+  --red:#ff6b62; --red-bg:#341615; --orange:#f5a04a; --orange-bg:#33220f; --blue:#7aa7ff; --blue-bg:#14213b; --slate:#a3b4c9; --slate-bg:#1d2530; --good:#3fbf74; --good-bg:#12301f;
+  --shadow:0 2px 0 rgba(0,0,0,.35),0 14px 30px -16px rgba(0,0,0,.7);}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+.cond{font-family:var(--c);font-stretch:condensed}
+/* stadium band */
+.stadium{background:radial-gradient(900px 300px at 20% -20%,rgba(63,191,116,.28),transparent 60%),radial-gradient(700px 260px at 95% 0%,rgba(240,138,36,.18),transparent 60%),var(--board);color:var(--board-ink);position:relative;padding-bottom:40px}
+.stadium:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#111 0 18px,#e8ece6 18px 36px);opacity:.9}
+.nav{display:flex;align-items:center;gap:12px;height:58px}
+.mark{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--c);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.mark svg{flex:none}
+.pill{font:700 12px var(--f);color:#a7e3bf;border:1px solid rgba(63,191,116,.45);background:rgba(63,191,116,.12);border-radius:4px;padding:4px 9px;white-space:nowrap;letter-spacing:.02em}
+.sp{flex:1}
+.nav a{color:#b6c0b8;text-decoration:none;font:700 14px var(--f);white-space:nowrap}
+.nav a:hover{color:#fff}
+.tbtn{appearance:none;border:1px solid rgba(232,236,230,.3);background:transparent;color:var(--board-ink);border-radius:var(--r);padding:6px 11px;font:700 14px var(--f);cursor:pointer}
+@media(max-width:640px){.hide-s{display:none}}
+.herogrid{display:grid;gap:26px;align-items:center;padding-top:20px}
+@media(min-width:940px){.herogrid{grid-template-columns:1.05fr 1fr}}
+.eyebrow{font:800 13px var(--c);letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+h1{font:800 clamp(40px,6.6vw,74px)/.92 var(--c);letter-spacing:-.01em;text-transform:uppercase;margin:10px 0 14px}
+h1 span{color:#5fd892}
+.sub{color:#b6c0b8;font-size:16.5px;max-width:54ch;margin:0}
+/* scoreboard */
+.board{background:linear-gradient(180deg,#1d2223,#121516);border:3px solid #2c3334;border-radius:10px;padding:16px 16px 14px;box-shadow:0 30px 60px -28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
+.board .top{display:flex;justify-content:space-between;align-items:center;font:800 12px var(--c);letter-spacing:.22em;color:#8d9890;text-transform:uppercase;margin-bottom:10px}
+.board .top .live{display:inline-flex;align-items:center;gap:6px;color:#8d9890}
+.board .top .live:before{content:"";width:8px;height:8px;border-radius:50%;background:#59605b}
+.board.on .top .live{color:#ff8a7a}.board.on .top .live:before{background:#ff4d3d;box-shadow:0 0 10px #ff4d3d}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+.team{text-align:center}
+.team .lbl{font:800 13px var(--c);letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.team.home .lbl{color:#5fd892}.team.away .lbl{color:#ff8a7a}
+.vs{font:800 14px var(--c);color:#59605b;padding-bottom:16px;letter-spacing:.1em}
+.flap{display:inline-flex;gap:3px;justify-content:center}
+.flap b{position:relative;display:inline-grid;place-items:center;min-width:.68em;height:1.28em;padding:0 .05em;font:800 clamp(30px,4.6vw,46px)/1 var(--c);color:var(--amber);background:linear-gradient(180deg,#2a3031 0 49%,#1f2425 51% 100%);border-radius:5px;box-shadow:inset 0 0 0 1px #343b3c;font-variant-numeric:tabular-nums}
+.flap b:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0b0d0d}
+.flap b.sym{min-width:.5em;color:#c8cfc9}
+.flap.sm b{font-size:clamp(22px,3vw,30px)}
+.flap.flip b{animation:flip .5s cubic-bezier(.3,.7,.3,1) both}
+@keyframes flip{0%{transform:rotateX(90deg);filter:brightness(1.6)}100%{transform:none}}
+.money{margin-top:14px;border-top:1px dashed #333a3b;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.money .lbl{font:800 12px var(--c);letter-spacing:.2em;text-transform:uppercase;color:#8d9890}
+.board .foot{display:flex;justify-content:space-between;font:700 11.5px var(--m);color:#6d7770;margin-top:10px;gap:8px;flex-wrap:wrap}
+/* intake */
+.deck{display:grid;gap:14px;margin-top:-22px;position:relative;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.drop{position:relative;padding:16px 18px 14px;border-top:5px solid var(--turf)}
+.drop.away{border-top-color:var(--amber)}
+.drop .side{font:800 12px var(--c);letter-spacing:.2em;text-transform:uppercase;color:var(--turf)}
+.drop.away .side{color:var(--amber-ink)}
+.drop h3{margin:2px 0 2px;font:800 21px var(--c);letter-spacing:.01em;text-transform:uppercase}
+.zone{position:relative;display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border:2px dashed var(--line);border-radius:var(--r);background:var(--surface-2);cursor:pointer;transition:border-color .15s,background .15s}
+.zone:hover,.zone.over{border-color:var(--turf);background:var(--turf-soft)}
+.zone.loaded{border-style:solid;border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.zone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.zone:focus-within{outline:3px solid color-mix(in srgb,var(--turf) 45%,transparent);outline-offset:2px}
+.zone .ic{flex:none;width:38px;height:38px;border-radius:var(--r);background:var(--board);color:var(--amber);display:grid;place-items:center;font:800 13px var(--c)}
+.zone .t{font-weight:700;font-size:14px}
+.zone .h{color:var(--mute);font-size:12.5px}
+.zone .st{font:700 12.5px var(--f);color:var(--good)}
+.zone .st:empty{display:none}
+.cols{font:12px var(--m);color:var(--dim);margin-top:8px}
+details.paste{margin-top:8px}
+details.paste summary{cursor:pointer;color:var(--mute);font-size:13px;font-weight:600}
+textarea{width:100%;height:96px;margin-top:6px;font:12px/1.4 var(--m);border:1px solid var(--line);border-radius:var(--r);padding:9px;background:var(--surface-2);color:var(--ink);resize:vertical}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-top:14px}
+.dial{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);border-left:5px solid var(--ink);flex:1 1 180px}
+.dial label{font:800 12px var(--c);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.dial input{font:800 24px/1.1 var(--c);color:var(--ink);background:transparent;border:0;outline:0;width:100%;padding:0;font-variant-numeric:tabular-nums}
+.dial:focus-within{border-left-color:var(--turf);background:var(--turf-soft)}
+.dial .u{font:600 12px var(--f);color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{appearance:none;border:2px solid var(--ink);border-radius:var(--r);padding:11px 18px;font:800 16px/1 var(--c);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:var(--surface);color:var(--ink);transition:transform .1s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--turf);border-color:var(--turf);color:#fff}
+.btn.amber{background:var(--board);border-color:var(--board);color:var(--amber);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 55%,transparent)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.msg{color:var(--red);font-weight:700;font-size:14px}
+.msg:empty{display:none}
+#fict{display:none;font:800 12px var(--c);letter-spacing:.14em;text-transform:uppercase;color:var(--slate);border:1.5px solid var(--slate);border-radius:4px;padding:3px 8px}
+/* results */
+#banner{display:none;position:relative;margin:26px 0 16px;padding:16px 18px 16px 84px;border-radius:var(--r);font:800 clamp(18px,2.4vw,23px)/1.2 var(--c);letter-spacing:.02em;text-transform:none;background:var(--orange-bg);color:var(--orange);border:2px solid var(--orange);min-height:68px}
+#banner:before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%) rotate(-8deg);width:44px;height:30px;border-radius:3px;background:var(--orange);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+#banner:after{content:"FLAG ON THE PLAY";position:absolute;left:84px;top:-10px;font:800 11px var(--c);letter-spacing:.2em;background:var(--orange);color:#fff;padding:2px 8px;border-radius:3px}
+#banner.verdict{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+#banner.verdict:before,#banner.verdict:after{background:var(--red)}
+@media(max-width:640px){#banner{padding:24px 14px 14px;font-size:18px}#banner:before{display:none}#banner:after{left:14px}.actions .btn{flex:1 1 100%}.actions .sp{display:none}}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:940px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{padding:14px 16px;border-top:5px solid var(--slate);min-width:0}
+.stat.hot{border-top-color:var(--red)}.stat.acc{border-top-color:var(--turf)}.stat.amb{border-top-color:var(--amber)}
+.stat .k{font:800 12.5px var(--c);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.stat .v{font:800 clamp(28px,3.6vw,40px)/1.05 var(--c);margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat.hot .v{color:var(--red)}.stat.acc .v{color:var(--turf)}
+.stat .s{color:var(--mute);font-size:12.5px;margin-top:4px}
+.sec{margin:32px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec .no{font:800 13px var(--c);letter-spacing:.14em;color:#fff;background:var(--board);padding:3px 8px;border-radius:4px}
+.sec h2{margin:0;font:800 clamp(22px,2.6vw,27px)/1 var(--c);text-transform:uppercase;letter-spacing:.01em}
+.sec .why{flex-basis:100%;color:var(--mute);font-size:13.5px;max-width:90ch}
+.tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);text-align:left;padding:5px 8px;border-bottom:2px solid var(--line)}
-td{padding:6px 8px;border-top:1px solid #ECE9F1;font-variant-numeric:tabular-nums;vertical-align:top}
+th{text-align:left;font:800 12.5px var(--c);letter-spacing:.12em;text-transform:uppercase;color:var(--board-ink);background:var(--board);padding:10px 12px;white-space:nowrap}
+:root[data-theme=dark] th{background:#1f2724}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) th{background:#1f2724}}
+td{padding:10px 12px;border-top:1px solid var(--line-2);vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+tbody tr:hover td{background:var(--turf-soft)}
 td.n,th.n{text-align:right}
-.chip{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 7px;margin-right:5px;color:#fff;background:var(--sig)}
-.chip.ORPHAN,.chip.OVER,.chip.METHOD{background:var(--warn)}
-.chip.DUP,.chip.EARLY{background:#8A5A1F}
-.chip.LATE{background:var(--acc)}
-.chip.REPEAT{background:#4C6B8A}
-.chip.out{background:var(--warn)}
-#recon{font:13.5px/1.7 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
-#recon .ok{color:var(--ok);font-weight:700} #recon .bad{color:var(--warn);font-weight:700}
-footer{margin-top:24px;font-size:12.5px;color:var(--dim)}
-@media (max-width:900px){#tiles{grid-template-columns:repeat(2,1fr)}.wrap{grid-template-columns:1fr}}
+td.n b{font-family:var(--c);font-size:16px}
+td.who{font-weight:650}
+.note{color:var(--mute);white-space:normal}
+.chip{display:inline-flex;align-items:center;gap:5px;font:800 11.5px var(--c);letter-spacing:.1em;padding:2px 7px 2px 5px;margin-right:5px;border-radius:3px;background:var(--slate-bg);color:var(--slate)}
+.chip:before{content:"";width:8px;height:11px;border-radius:1.5px;background:currentColor;transform:rotate(-8deg)}
+.chip.ORPHAN,.chip.OVER,.chip.METHOD,.chip.out{background:var(--red-bg);color:var(--red)}
+.chip.DUP,.chip.EARLY{background:var(--orange-bg);color:var(--orange)}
+.chip.LATE{background:var(--blue-bg);color:var(--blue)}
+.chip.REPEAT{background:var(--slate-bg);color:var(--slate)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 12px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--mute)}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:940px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#recon{padding:12px}
+#recon ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#recon li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 12px;border-radius:var(--r);background:var(--surface-2);font-size:13.5px}
+#recon li span:first-child{color:var(--mute)}
+#recon .ok,#recon .bad{flex:none;font:800 12.5px var(--c);letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:3px}
+#recon .ok{background:var(--good-bg);color:var(--good)} #recon .bad{background:var(--red-bg);color:var(--red)}
+.empty{margin-top:26px;padding:46px 18px;text-align:center;color:var(--mute)}
+.empty .whistle{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:var(--board);display:grid;place-items:center}
+.empty b{display:block;font:800 24px var(--c);text-transform:uppercase;color:var(--ink);margin-bottom:4px;letter-spacing:.02em}
+footer{color:var(--dim);font-size:13px;padding:34px 0 54px;margin-top:40px;border-top:4px solid var(--board);display:grid;gap:6px}
+footer a{color:var(--mute)}
+.fade{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.stadium .nav,.deck,.ctrl,.actions,footer a,.board{display:none!important}.stadium{background:#fff;color:#000;padding:0}.stadium:after{display:none}.sub{color:#333} body{background:#fff;color:#000}.card{box-shadow:none} th{background:#ddd!important;color:#000!important}}
 </style></head><body>
-<h1>The Refund Referee <small>every refund, matched back to the sale it claims it came from</small></h1>
-<div class="sub">Everything runs in this page. Nothing you paste leaves your machine, and it changes nothing in your books — it reads two exports and points. <span id="fict">fictional sample data</span></div>
-<div id="banner"></div>
-<div class="wrap">
-  <div><label>the sales export (CSV: Order, Date, Customer, Employee, Payment, Amount)</label><textarea id="scsv" spellcheck="false"></textarea></div>
-  <div><label>the refunds export (CSV: Refund, Date, Order, Customer, Employee, Method, Amount)</label><textarea id="rcsv" spellcheck="false"></textarea></div>
-</div>
-<div class="bar">
-  <button id="sample">Load the sample shop</button>
-  <button id="go" class="primary">Referee the refunds</button>
-  <div class="f"><label for="s_window">return window (days)</label><input id="s_window" type="number" value="30" min="1" step="1"></div>
-  <div class="f"><label for="s_repeat">repeat refunder at</label><input id="s_repeat" type="number" value="3" min="2" step="1"></div>
-  <div class="f"><label for="s_outlier">employee outlier at &times; median</label><input id="s_outlier" type="number" value="2" min="2" step="1"></div>
-  <button id="dl">Download the suspect list (CSV)</button>
-</div>
-<div id="out" style="display:none">
-<div id="tiles">
-  <div class="tile acc"><div class="k">Refunds on the books</div><div class="v" id="t_ref">—</div><div class="s" id="t_ref_s"></div></div>
-  <div class="tile warn"><div class="k">Needs a second look</div><div class="v" id="t_sus">—</div><div class="s" id="t_sus_s"></div></div>
-  <div class="tile sig"><div class="k">People flagged</div><div class="v" id="t_emp">—</div><div class="s" id="t_emp_s"></div></div>
-  <div class="tile"><div class="k">Repeat refunders</div><div class="v" id="t_rep">—</div><div class="s" id="t_rep_s"></div></div>
-</div>
-<section><h2>Refunds that need a second look</h2>
-<div class="why">Each one is matched against the sales file and flagged with the reason, never a vibe. A refund can earn more than one flag; its dollars are only counted once.</div>
-<table><thead><tr><th>Refund</th><th>Date</th><th>Order</th><th>Customer</th><th>By</th><th>Flags</th><th class="n">Sale</th><th class="n">Refund</th></tr></thead><tbody id="susT"></tbody></table></section>
-<section><h2>Refunds by employee</h2>
-<div class="why">Refund dollars each person processed against the sales they rang up. The shop median is the yardstick; the multiplier is yours to set. A name on this list is a question to ask, not a verdict.</div>
-<table><thead><tr><th>Employee</th><th class="n">Sales</th><th class="n">Refunds processed</th><th class="n">Rate</th><th>Flag</th></tr></thead><tbody id="empT"></tbody></table></section>
-<section><h2>Repeat refunders</h2>
-<div class="why">Customers with enough kept refunds to clear your threshold. Serial returning is sometimes a policy problem, sometimes a person problem — either way it has a name now.</div>
-<table><thead><tr><th>Customer</th><th class="n">Refunds</th><th class="n">Total</th></tr></thead><tbody id="repT"></tbody></table></section>
-<section><h2>Rows this page refused</h2>
-<div class="why">A row that can't be read is refused and listed with its reason — never silently swallowed, never guessed at.</div>
-<table><thead><tr><th>File</th><th class="n">Row</th><th>Id</th><th>Reason</th></tr></thead><tbody id="refT"></tbody></table></section>
-<div id="recon"></div>
-</div>
-<footer>The Refund Referee · built on "Build It With AI" · one file, no internet, no account. The sample shop (Copperleaf Outfitters) and everyone in it are fictional.</footer>
+<header class="stadium">
+  <div class="wrap">
+    <nav class="nav">
+      <span class="mark"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8v48" stroke="#e8ece6" stroke-width="6" stroke-linecap="round"/><path d="M21 10h30l-8 10 8 10H21z" fill="#f08a24"/></svg>The Refund Referee</span>
+      <span class="pill hide-s">● runs offline · files stay on your computer</span>
+      <span class="sp"></span>
+      <a class="hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+      <button class="tbtn" id="theme" aria-label="Toggle dark mode">◐</button>
+    </nav>
+    <div class="herogrid">
+      <div>
+        <div class="eyebrow">Build It With AI · Episode 39 · free tool</div>
+        <h1>Every refund has to <span>show its sale.</span></h1>
+        <p class="sub">Two exports in — sales and refunds — and every refund is matched back to the sale it claims it came from. The ones that don't hold up get flagged, with the call named. Nothing you load leaves your machine, and it changes nothing in your books.</p>
+      </div>
+      <div class="board" id="board" aria-live="polite">
+        <div class="top"><span>Refund review</span><span class="live" id="b_live">pre-game</span></div>
+        <div class="teams">
+          <div class="team home"><div class="lbl">Clean</div><div class="flap" id="b_clean"><b>-</b><b>-</b></div></div>
+          <div class="vs">VS</div>
+          <div class="team away"><div class="lbl">Flagged</div><div class="flap" id="b_flag"><b>-</b><b>-</b></div></div>
+        </div>
+        <div class="money"><span class="lbl">Dollars flagged</span><div class="flap sm" id="b_money"><b class="sym">$</b><b>-</b><b>-</b><b>-</b></div></div>
+        <div class="foot"><span id="b_foot1">window — days</span><span id="b_foot2">waiting for the files</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="deck">
+    <div class="card drop">
+      <div class="side">File 1 · Home</div><h3>The sales export</h3>
+      <label class="zone" id="z_s"><input type="file" id="f_s" accept=".csv,text/csv" aria-label="Choose your sales CSV"><span class="ic">CSV</span><span><span class="t">Drop sales.csv here</span><br><span class="h">or click to choose</span><br><span class="st" id="st_s"></span></span></label>
+      <div class="cols">Order, Date, Customer, Employee, Payment, Amount</div>
+      <details class="paste"><summary>…or paste it</summary><textarea id="scsv" spellcheck="false" aria-label="Sales CSV text"></textarea></details>
+    </div>
+    <div class="card drop away">
+      <div class="side">File 2 · Away</div><h3>The refunds export</h3>
+      <label class="zone" id="z_r"><input type="file" id="f_r" accept=".csv,text/csv" aria-label="Choose your refunds CSV"><span class="ic">CSV</span><span><span class="t">Drop refunds.csv here</span><br><span class="h">or click to choose</span><br><span class="st" id="st_r"></span></span></label>
+      <div class="cols">Refund, Date, Order, Customer, Employee, Method, Amount</div>
+      <details class="paste"><summary>…or paste it</summary><textarea id="rcsv" spellcheck="false" aria-label="Refunds CSV text"></textarea></details>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <div class="dial"><label for="s_window">Return window</label><input id="s_window" type="number" value="30" min="1" step="1"><span class="u">days after the sale</span></div>
+    <div class="dial"><label for="s_repeat">Repeat refunder at</label><input id="s_repeat" type="number" value="3" min="2" step="1"><span class="u">kept refunds or more</span></div>
+    <div class="dial"><label for="s_outlier">Employee outlier at</label><input id="s_outlier" type="number" value="2" min="2" step="1"><span class="u">× the shop median rate</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn amber" id="sample">Try the sample business</button>
+    <button class="btn primary" id="go">Referee the refunds</button>
+    <span id="fict">fictional sample data</span>
+    <span class="msg" id="msg" role="alert"></span>
+    <span class="sp"></span>
+    <button class="btn" id="dl" disabled>Download the suspect list (CSV)</button>
+    <button class="btn" id="print" disabled>Print</button>
+  </div>
+
+  <div class="card empty fade" id="empty"><div class="whistle"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8v48" stroke="#e8ece6" stroke-width="6" stroke-linecap="round"/><path d="M21 10h30l-8 10 8 10H21z" fill="#f08a24"/></svg></div><b>Waiting for kickoff</b>Load both exports, or press “Try the sample business” to referee a made-up shop's refunds.</div>
+
+  <div id="banner" role="alert"></div>
+  <div id="out" style="display:none">
+    <div class="stats fade">
+      <div class="card stat acc"><div class="k">Refunds on the books</div><div class="v" id="t_ref">—</div><div class="s" id="t_ref_s"></div></div>
+      <div class="card stat hot"><div class="k">Needs a second look</div><div class="v" id="t_sus">—</div><div class="s" id="t_sus_s"></div></div>
+      <div class="card stat amb"><div class="k">People flagged</div><div class="v" id="t_emp">—</div><div class="s" id="t_emp_s"></div></div>
+      <div class="card stat"><div class="k">Repeat refunders</div><div class="v" id="t_rep">—</div><div class="s" id="t_rep_s"></div></div>
+    </div>
+
+    <div class="sec"><span class="no">CALL 1</span><h2>Refunds that need a second look</h2><div class="why">Each one is matched against the sales file and flagged with the reason, never a vibe. A refund can earn more than one flag; its dollars are only counted once.</div></div>
+    <div class="card fade"><div class="tbl"><table><thead><tr><th>Refund</th><th>Date</th><th>Order</th><th>Customer</th><th>By</th><th>Flags</th><th class="n">Sale</th><th class="n">Refund</th></tr></thead><tbody id="susT"></tbody></table></div>
+      <div class="legend"><span class="chip ORPHAN">ORPHAN</span>no such sale <span class="chip OVER">OVER</span>more than the sale <span class="chip METHOD">METHOD</span>paid back differently <span class="chip DUP">DUP</span>refunded twice <span class="chip EARLY">EARLY</span>before the sale <span class="chip LATE">LATE</span>past the window <span class="chip REPEAT">REPEAT</span>repeat refunder</div></div>
+
+    <div class="sec"><span class="no">CALL 2</span><h2>Refunds by employee</h2><div class="why">Refund dollars each person processed against the sales they rang up. The shop median is the yardstick; the multiplier is yours to set. A name on this list is a question to ask, not a verdict.</div></div>
+    <div class="card tbl fade"><table><thead><tr><th>Employee</th><th class="n">Sales</th><th class="n">Refunds processed</th><th class="n">Rate</th><th>Flag</th></tr></thead><tbody id="empT"></tbody></table></div>
+
+    <div class="grid2">
+      <div><div class="sec"><span class="no">CALL 3</span><h2>Repeat refunders</h2><div class="why">Customers with enough kept refunds to clear your threshold. Serial returning is sometimes a policy problem, sometimes a person problem — either way it has a name now.</div></div>
+        <div class="card tbl fade"><table><thead><tr><th>Customer</th><th class="n">Refunds</th><th class="n">Total</th></tr></thead><tbody id="repT"></tbody></table></div></div>
+      <div><div class="sec"><span class="no">REVIEW</span><h2>Self-audit</h2><div class="why">Run every time, before you read a single flag.</div></div>
+        <div class="card fade" id="recon"></div></div>
+    </div>
+
+    <div class="sec"><span class="no">NO CALL</span><h2>Rows this page refused</h2><div class="why">A row that can't be read is refused and listed with its reason — never silently swallowed, never guessed at.</div></div>
+    <div class="card tbl fade"><table><thead><tr><th>File</th><th class="n">Row</th><th>Id</th><th>Reason</th></tr></thead><tbody id="refT"></tbody></table></div>
+  </div>
+
+  <footer>
+    <div>A flag is a question, not a verdict: an outlier might run your returns desk, a repeat refunder might be your best customer buying three sizes. The tool points; you decide. Not legal or accounting advice.</div>
+    <div>One file, no internet, no account. The sample shop (Copperleaf Outfitters) and everyone in it are fictional. Prompts, sample files, both earlier builds and an independent Python checker ship in the kit.</div>
+    <div>Made on <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a> · <a href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">all the free tools</a></div>
+  </footer>
+</main>
 <script>// The Refund Referee — final engine (Episode 39). All money in integer cents; every division
 // through halfUpDiv; day arithmetic in Julian day numbers so two implementations cannot drift.
 // window.RR.audit(salesCsv, refundsCsv, settings) -> report object.
@@ -317,13 +494,23 @@ function settings(){
   const n=(id,d,min)=>{const v=parseInt($(id).value,10);return isNaN(v)||v<min?d:v;};
   return {windowDays:n("s_window",30,1),repeatN:n("s_repeat",3,2),outlierK:n("s_outlier",2,2)};
 }
+function flap(id,text){
+  const el=$(id);el.classList.remove("flip");void el.offsetWidth;
+  el.innerHTML=String(text).split("").map(ch=>`<b class="${/[0-9]/.test(ch)?"":"sym"}">${esc(ch)}</b>`).join("");
+  el.classList.add("flip");
+}
+function say(t){$("msg").textContent=t||"";}
+function jump(){if(window.innerWidth<940){const o=$("banner").style.display==="block"?$("banner"):$("out");if(o&&o.scrollIntoView)o.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}}
 function run(){
   const s=$("scsv").value,r=$("rcsv").value;
-  if(!s.trim()||!r.trim()){alert("Paste both files (or load the sample shop).");return;}
+  if(!s.trim()||!r.trim()){say("Load both files (or try the sample business).");return false;}
   let R;
-  try{R=window.RR.audit(s,r,settings());}catch(e){alert(e.message);return;}
-  LAST=R;
+  try{R=window.RR.audit(s,r,settings());}catch(e){say(e.message);return false;}
+  say("");
+  LAST=R;window.__lastResult=R;
+  $("empty").style.display="none";
   $("out").style.display="block";
+  $("dl").disabled=$("print").disabled=false;
   const b=$("banner");
   if(R.recon.banner){b.style.display="block";b.textContent=R.recon.banner;b.className=R.recon.trusted?"verdict":"";}
   else b.style.display="none";
@@ -335,37 +522,65 @@ function run(){
   $("t_emp_s").textContent="shop median rate "+(R.median_tenths<0?"—":pctT(R.median_tenths))+" · flag at "+R.settings.outlierK+"× and up";
   $("t_rep").textContent=R.counts.repeatCustomers;
   $("t_rep_s").textContent=R.settings.repeatN+"+ refunds marks a repeat · "+R.counts.repeat+" refunds carry the flag";
+  // scoreboard
+  flap("b_clean",String(R.counts.clean));
+  flap("b_flag",String(R.counts.suspect));
+  flap("b_money",money(R.money.suspectTotal).replace(/\.\d\d$/,""));
+  $("board").classList.toggle("on",!!R.recon.banner);
+  $("b_live").textContent=R.recon.trusted?(R.recon.banner?"flag on the play":"clean game"):"under review";
+  $("b_foot1").textContent="window "+R.settings.windowDays+" days";
+  $("b_foot2").textContent=pctT(R.suspectShare_tenths)+" of refund dollars flagged";
   $("susT").innerHTML=R.suspects.map(x=>{
     const chips=x.tags.map(t=>'<span class="chip '+t+'">'+t+'</span>').join("");
-    return `<tr><td>${esc(x.id)}</td><td>${esc(x.date)}</td><td>${esc(x.order)||"—"}</td><td>${esc(x.customer)||"—"}</td><td>${esc(x.employee)}</td><td>${chips}</td><td class="n">${x.saleAmount<0?"no sale":money(x.saleAmount)}</td><td class="n"><b>${money(x.amount)}</b></td></tr>`;}).join("")
+    return `<tr><td>${esc(x.id)}</td><td>${esc(x.date)}</td><td>${esc(x.order)||"—"}</td><td class="who">${esc(x.customer)||"—"}</td><td>${esc(x.employee)}</td><td>${chips}</td><td class="n">${x.saleAmount<0?"no sale":money(x.saleAmount)}</td><td class="n"><b>${money(x.amount)}</b></td></tr>`;}).join("")
     ||`<tr><td colspan="8" class="note">Nothing flagged at these settings.</td></tr>`;
   $("empT").innerHTML=R.employees.map(e=>
-    `<tr><td>${esc(e.employee)}</td><td class="n">${money(e.sales)}</td><td class="n">${money(e.refunds)}</td><td class="n">${e.rate_tenths<0?"no sales rung":pctT(e.rate_tenths)}</td><td>${e.outlier?'<span class="chip out">OUTLIER</span>':""}</td></tr>`).join("");
+    `<tr><td class="who">${esc(e.employee)}</td><td class="n">${money(e.sales)}</td><td class="n">${money(e.refunds)}</td><td class="n">${e.rate_tenths<0?"no sales rung":pctT(e.rate_tenths)}</td><td>${e.outlier?'<span class="chip out">OUTLIER</span>':""}</td></tr>`).join("");
   $("repT").innerHTML=R.repeats.map(c=>
-    `<tr><td>${esc(c.customer)}</td><td class="n">${c.count}</td><td class="n">${money(c.total)}</td></tr>`).join("")
+    `<tr><td class="who">${esc(c.customer)}</td><td class="n">${c.count}</td><td class="n">${money(c.total)}</td></tr>`).join("")
     ||`<tr><td colspan="3" class="note">Nobody clears the threshold at these settings.</td></tr>`;
   const refRows=R.refusedSales.map(r2=>`<tr><td>sales.csv</td><td class="n">${r2.line}</td><td>${esc(r2.id)}</td><td>${esc(r2.reason)}</td></tr>`)
     .concat(R.refusedRefunds.map(r2=>`<tr><td>refunds.csv</td><td class="n">${r2.line}</td><td>${esc(r2.id)}</td><td>${esc(r2.reason)}</td></tr>`));
   $("refT").innerHTML=refRows.join("")||`<tr><td colspan="4" class="note">Nothing refused.</td></tr>`;
   const rc=R.recon;
-  $("recon").innerHTML=
-   `self-audit, run every time\n`+
-   `rows    sales ${R.counts.salesRows} in = ${R.counts.keptSales} kept + ${R.counts.refusedSales} refused · refunds ${R.counts.refundRows} in = ${R.counts.keptRefunds} kept + ${R.counts.refusedRefunds} refused  <span class="${rc.rowsTie?"ok":"bad"}">${rc.rowsTie?"ties":"DOES NOT TIE"}</span>\n`+
-   `money   refund total summed twice, compared  <span class="${rc.moneyTie?"ok":"bad"}">${rc.moneyTie?"to the cent":"DOES NOT TIE"}</span>\n`+
-   `flags   suspect count and dollars retallied from the list itself  <span class="${rc.suspectTie?"ok":"bad"}">${rc.suspectTie?"ties":"DOES NOT TIE"}</span>\n`+
-   `refused ${(rc.refusedShareRefunds_tenths/10).toFixed(1)}% of refund rows, ${(rc.refusedShareSales_tenths/10).toFixed(1)}% of sales rows  <span class="${(rc.refusedShareRefunds_tenths<=100&&rc.refusedShareSales_tenths<=100)?"ok":"bad"}">${(rc.refusedShareRefunds_tenths<=100&&rc.refusedShareSales_tenths<=100)?"within tolerance":"over 10% — do not trust"}</span>`;
+  const refOk=(rc.refusedShareRefunds_tenths<=100&&rc.refusedShareSales_tenths<=100);
+  const li=(what,ok,good,badTxt)=>`<li><span>${what}</span><span class="${ok?"ok":"bad"}">${ok?good:badTxt}</span></li>`;
+  $("recon").innerHTML="<ul>"+
+   li(`Rows · sales ${R.counts.salesRows} in = ${R.counts.keptSales} kept + ${R.counts.refusedSales} refused · refunds ${R.counts.refundRows} in = ${R.counts.keptRefunds} kept + ${R.counts.refusedRefunds} refused`,rc.rowsTie,"ties","does not tie")+
+   li("Money · refund total summed twice, compared",rc.moneyTie,"to the cent","does not tie")+
+   li("Flags · suspect count and dollars retallied from the list itself",rc.suspectTie,"ties","does not tie")+
+   li(`Refused · ${(rc.refusedShareRefunds_tenths/10).toFixed(1)}% of refund rows, ${(rc.refusedShareSales_tenths/10).toFixed(1)}% of sales rows`,refOk,"within tolerance","over 10% — do not trust")+
+   "</ul>";
   window.__done=true;
+  return true;
 }
-$("sample").addEventListener("click",()=>{$("scsv").value=SAMPLE_S;$("rcsv").value=SAMPLE_R;$("fict").style.display="inline-block";window.__done=false;run();});
-$("go").addEventListener("click",()=>{window.__done=false;run();});
+function loadedState(which,name,text){
+  $(which==="s"?"st_s":"st_r").textContent="✓ "+name+" · "+Math.max(0,text.trim().split(/\r?\n/).length-1)+" rows";
+  $(which==="s"?"z_s":"z_r").classList.add("loaded");
+}
+function hook(input,zone,which){
+  const read=f=>{const rd=new FileReader();rd.onload=()=>{$(which==="s"?"scsv":"rcsv").value=rd.result;loadedState(which,f.name,rd.result);
+    $("fict").style.display="none";
+    if($("scsv").value.trim()&&$("rcsv").value.trim()){window.__done=false;if(run())jump();}};rd.readAsText(f);};
+  $(input).addEventListener("change",e=>{const f=e.target.files[0];if(f)read(f);});
+  ["dragenter","dragover"].forEach(ev=>$(zone).addEventListener(ev,e=>{e.preventDefault();$(zone).classList.add("over");}));
+  ["dragleave","drop"].forEach(ev=>$(zone).addEventListener(ev,e=>{e.preventDefault();$(zone).classList.remove("over");}));
+  $(zone).addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)read(f);});
+}
+hook("f_s","z_s","s");hook("f_r","z_r","r");
+$("sample").addEventListener("click",()=>{$("scsv").value=SAMPLE_S;$("rcsv").value=SAMPLE_R;loadedState("s","copperleaf-sales.csv",SAMPLE_S);loadedState("r","copperleaf-refunds.csv",SAMPLE_R);$("fict").style.display="inline-block";window.__done=false;if(run())jump();});
+$("go").addEventListener("click",()=>{window.__done=false;if(run())jump();});
 for(const id of ["s_window","s_repeat","s_outlier"]) $(id).addEventListener("change",()=>{if(LAST){window.__done=false;run();}});
 $("dl").addEventListener("click",()=>{
-  if(!LAST){alert("Referee first.");return;}
+  if(!LAST){say("Referee first.");return;}
   const rows=[["Refund","Date","Order","Customer","Employee","Method","Amount","Sale amount","Days after sale","Flags"]].concat(
     LAST.suspects.map(x=>[x.id,x.date,x.order,x.customer,x.employee,x.method,(x.amount/100).toFixed(2),x.saleAmount<0?"":(x.saleAmount/100).toFixed(2),x.saleAmount<0?"":x.days,x.tags.join("+")]));
   const csv=rows.map(r2=>r2.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
   const b2=new Blob([csv],{type:"text/csv"});const u=URL.createObjectURL(b2);
-  const a=document.createElement("a");a.href=u;a.download="suspect_refunds.csv";a.click();URL.revokeObjectURL(u);
+  const a=document.createElement("a");a.href=u;a.download="suspect_refunds.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
 });
+$("print").addEventListener("click",()=>window.print());
+$("theme").addEventListener("click",()=>{const d=document.documentElement;
+  d.dataset.theme=(d.dataset.theme==="dark"||(!d.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";});
 window.__loaded=true;
 </script></body></html>
